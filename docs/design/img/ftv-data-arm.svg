@@ -1,0 +1,76 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="520" viewBox="0 0 680 520" font-family="Helvetica, Arial, sans-serif">
+<title>What the data should come from</title>
+<rect width="680" height="520" fill="#FFFFFF"/>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">What the data should come from</text>
+
+<!-- arm -->
+<rect x="50" y="352" width="100" height="18" rx="3" fill="#D3D1C7" stroke="#888780"/>
+<path d="M100 352 L100 260 L200 190 L300 190 L330 220 L330 250" fill="none" stroke="#5F5E5A" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+<g fill="#FFFFFF" stroke="#D85A30" stroke-width="3">
+<circle cx="100" cy="340" r="9"/>
+<circle cx="100" cy="260" r="9"/>
+<circle cx="200" cy="190" r="9"/>
+<circle cx="265" cy="190" r="9"/>
+<circle cx="300" cy="190" r="9"/>
+<circle cx="330" cy="222" r="9"/>
+</g>
+<g font-size="11" fill="#D85A30">
+<text x="70" y="344">J1</text>
+<text x="70" y="264">J2</text>
+<text x="190" y="174">J3</text>
+<text x="256" y="174">J4</text>
+<text x="300" y="174">J5</text>
+<text x="344" y="218">J6</text>
+</g>
+<!-- flange, sensor, tool -->
+<rect x="312" y="252" width="36" height="6" fill="#2C2C2A"/>
+<rect x="310" y="258" width="40" height="18" rx="2" fill="#1D9E75"/>
+<rect x="318" y="276" width="24" height="52" rx="2" fill="#888780"/>
+<path d="M322 328 L330 344 L338 328 Z" fill="#888780"/>
+<!-- sensor axes -->
+<g stroke="#378ADD" stroke-width="1.6" fill="none">
+<path d="M352 267 L392 267"/><path d="M386 263 L392 267 L386 271"/>
+<path d="M352 267 L372 285"/><path d="M365 284 L372 285 L370 278"/>
+<path d="M352 267 L352 232"/><path d="M348 238 L352 232 L356 238"/>
+</g>
+<g font-size="11" fill="#378ADD">
+<text x="396" y="271">x</text><text x="374" y="296">y</text><text x="356" y="230">z</text>
+</g>
+
+<!-- callouts -->
+<g font-size="12" fill="#2C2C2A">
+<text x="40" y="404" font-weight="500" fill="#D85A30">motion data: joint positions or velocities</text>
+<text x="40" y="420" fill="#5F5E5A">one turning joint: the sensor orientation is enough</text>
+</g>
+<path d="M300 268 L230 300" stroke="#1D9E75" stroke-width="1"/>
+<text x="140" y="306" font-size="12" font-weight="500" fill="#1D9E75">6-axis F/T sensor</text>
+<text x="140" y="322" font-size="12" fill="#1D9E75">between flange and tool</text>
+<path d="M342 304 L410 330" stroke="#5F5E5A" stroke-width="1"/>
+<text x="414" y="334" font-size="12" font-weight="500" fill="#2C2C2A">tool: one rigid body</text>
+<text x="414" y="350" font-size="12" fill="#5F5E5A">the same in every recording;</text>
+<text x="414" y="366" font-size="12" fill="#5F5E5A">mass and centre of mass</text>
+<text x="414" y="382" font-size="12" fill="#5F5E5A">if known</text>
+<text x="410" y="236" font-size="12" font-weight="500" fill="#378ADD">tell us the sensor axes</text>
+<text x="410" y="252" font-size="12" fill="#378ADD">on the flange (sketch or photo)</text>
+
+<!-- checklist -->
+<rect x="420" y="50" width="244" height="160" rx="8" fill="none" stroke="#D3D1C7"/>
+<text x="432" y="72" font-size="13" font-weight="500" fill="#2C2C2A">What helps most</text>
+<g font-size="12" fill="#5F5E5A">
+<text x="432" y="94">✓ a physical 6-axis sensor at the wrist</text>
+<text x="432" y="114">✓ motion data logged alongside</text>
+<text x="432" y="134">✓ rest, or motion without contact</text>
+<text x="432" y="154">✓ tool rigid, nothing dragging on it</text>
+<text x="432" y="178" fill="#378ADD">? rates, filter, where the time</text>
+<text x="446" y="194" fill="#378ADD">stamps are taken (unknown is fine)</text>
+</g>
+<!-- not accepted -->
+<line x1="30" y1="440" x2="650" y2="440" stroke="#D3D1C7"/>
+<text x="40" y="462" font-size="13" font-weight="500" fill="#A32D2D">Not a wrist sensor reading</text>
+<g font-size="12" fill="#5F5E5A">
+<text x="40" y="484">✗ a sensor at the base or under the part</text>
+<text x="40" y="502" fill="#888780">measures the whole arm, not the wrist</text>
+<text x="340" y="484">✗ a wrench estimated from joint torques</text>
+<text x="340" y="502" fill="#888780">a model: the vibration is not in it</text>
+</g>
+</svg>

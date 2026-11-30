@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="400" viewBox="0 0 680 400" font-family="Helvetica, Arial, sans-serif">
+<title>The recording steps, as joint speed against time</title>
+<rect width="680" height="400" fill="#FFFFFF"/>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">What to record (each sketch: joint speed against time)</text>
+
+<g fill="none" stroke="#D3D1C7">
+<rect x="16" y="44" width="152" height="150" rx="8"/><rect x="180" y="44" width="152" height="150" rx="8" stroke="#D85A30"/><rect x="344" y="44" width="152" height="150" rx="8" stroke="#D85A30"/><rect x="508" y="44" width="152" height="150" rx="8"/>
+<rect x="16" y="208" width="152" height="150" rx="8"/><rect x="180" y="208" width="152" height="150" rx="8"/><rect x="344" y="208" width="152" height="150" rx="8"/><rect x="508" y="208" width="152" height="150" rx="8" stroke-dasharray="4 3"/>
+</g>
+<g font-size="13" font-weight="500" fill="#2C2C2A">
+<text x="28" y="64">Calibration</text><text x="192" y="64">R1 rest</text><text x="356" y="64">R2 speeds</text><text x="520" y="64">R3 start and stop</text>
+<text x="28" y="228">R4 lift and lower</text><text x="192" y="228">R5 repeats</text><text x="356" y="228">R6 orientation</text><text x="520" y="228">R7 taps</text>
+</g>
+<g font-size="11" fill="#D85A30" font-weight="500"><text x="256" y="64">core</text><text x="428" y="64">core</text></g>
+<text x="590" y="228" font-size="11" fill="#888780">optional</text>
+
+<!-- axes for each card -->
+<g stroke="#888780" stroke-width="1">
+<path d="M28 136 L156 136"/><path d="M192 136 L320 136"/><path d="M356 136 L484 136"/><path d="M520 136 L648 136"/>
+<path d="M28 290 L156 290"/><path d="M192 300 L320 300"/><path d="M356 300 L484 300"/><path d="M520 300 L648 300"/>
+</g>
+<g fill="none" stroke="#D85A30" stroke-width="2" stroke-linejoin="round">
+<!-- calibration: hold, move, hold -->
+<path d="M28 136 L44 136 L48 120 L52 136 L68 136 L72 120 L76 136 L92 136 L96 120 L100 136 L116 136 L120 120 L124 136 L156 136"/>
+<!-- R1 flat -->
+<path d="M192 136 L320 136"/>
+<!-- R2 two speeds -->
+<path d="M356 136 L364 116 L404 116 L412 136 L420 136 L428 92 L468 92 L476 136 L484 136"/>
+<!-- R3 starts/stops -->
+<path d="M520 136 L524 112 L536 112 L540 136 L548 136 L552 112 L564 112 L568 136 L576 136 L580 112 L592 112 L596 136 L604 136 L608 112 L620 112 L624 136 L632 136 L636 112 L644 112 L648 136"/>
+<!-- R4 lift then lower -->
+<path d="M28 290 L36 274 L76 274 L84 290 L100 290 L108 306 L148 306 L156 290"/>
+<!-- R5 repeats -->
+<path d="M192 300 L198 278 L222 278 L228 300 L236 300 L242 278 L266 278 L272 300 L280 300 L286 278 L310 278 L316 300"/>
+<!-- R6 slow turn -->
+<path d="M356 300 L366 284 L420 284 L430 300 L484 300"/>
+</g>
+<!-- R7 taps -->
+<g stroke="#1D9E75" stroke-width="1.6"><path d="M530 300 L530 264"/><path d="M556 300 L556 264"/><path d="M582 300 L582 264"/><path d="M608 300 L608 264"/><path d="M634 300 L634 264"/></g>
+<path d="M520 300 L648 300" stroke="#D85A30" stroke-width="2"/>
+<text x="530" y="258" font-size="10" fill="#1D9E75">tap on the tool</text>
+<!-- R6 sensor icon turning -->
+<g transform="translate(450 262)"><rect x="-8" y="-4" width="16" height="8" fill="#1D9E75"/></g>
+<g transform="translate(468 262) rotate(90)"><rect x="-8" y="-4" width="16" height="8" fill="#1D9E75" opacity="0.6"/></g>
+<path d="M452 250 q8 -10 16 2" fill="none" stroke="#1D9E75" stroke-width="1"/>
+<text x="48" y="268" font-size="10" fill="#5F5E5A">up</text><text x="118" y="300" font-size="10" fill="#5F5E5A">down</text>
+
+<!-- notes -->
+<g font-size="11" fill="#5F5E5A">
+<text x="28" y="156">tool still in 10–24</text><text x="28" y="170">orientations, ~5 s each</text><text x="28" y="184">(skip if mass known)</text>
+<text x="192" y="156">arm still, servos on,</text><text x="192" y="170">pose of R2</text><text x="192" y="184">30 s or more</text>
+<text x="356" y="156">one joint, 2+ speeds,</text><text x="356" y="170">≥ 2× apart</text><text x="356" y="184">cruise ≥ 10 s each</text>
+<text x="520" y="156">the R2 motion</text><text x="520" y="170">5 starts, 5 stops</text><text x="520" y="184">2 s rest between</text>
+<text x="28" y="320">against gravity</text><text x="28" y="334">and with gravity</text><text x="28" y="348">one speed of R2</text>
+<text x="192" y="320">R2 at one speed</text><text x="192" y="334">3 times or more</text><text x="192" y="348">same day, same settings</text>
+<text x="356" y="320">sensor turns ≥ 90°</text><text x="356" y="334">about a horizontal axis;</text><text x="356" y="348">R1 in a second pose</text>
+<text x="520" y="320">arm still, pose of R1</text><text x="520" y="334">5+ light taps</text><text x="520" y="348">2 s or more apart</text>
+</g>
+<text x="340" y="386" font-size="12" fill="#2C2C2A" text-anchor="middle">R1 + R2 identify what use case 1 needs most. Less still gives part of the model (KUKA: one speed, about 5 s).</text>
+</svg>

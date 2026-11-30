@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="400" viewBox="0 0 680 400" font-family="Helvetica, Arial, sans-serif">
+<title>The signals, their rates and their time stamps</title>
+<rect width="680" height="400" fill="#FFFFFF"/>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">The signals, their rates and their time stamps</text>
+
+<!-- F/T row -->
+<text x="30" y="70" font-size="13" font-weight="500" fill="#1D9E75">F/T sensor</text>
+<text x="30" y="86" font-size="12" fill="#5F5E5A">Fx Fy Fz [N], Tx Ty Tz [N·m]</text>
+<text x="30" y="102" font-size="12" fill="#1D9E75">new recordings: 1 kHz or more</text>
+<path id="ftw" d="M260 76.9 L264 80.5 L268 78.4 L272 81.2 L276 81.5 L280 74.8 L284 74.2 L288 84.0 L292 77.1 L296 76.8 L300 85.9 L304 79.6 L308 84.0 L312 79.7 L316 81.7 L320 75.8 L324 81.6 L328 84.4 L332 80.3 L336 82.9 L340 82.1 L344 74.8 L348 83.1 L352 81.1 L356 77.6 L360 74.4 L364 84.4 L368 79.7 L372 82.6 L376 84.5 L380 82.6 L384 85.1 L388 78.7 L392 83.6 L396 79.3 L400 85.2 L404 84.5 L408 75.2 L412 75.6 L416 76.6 L420 85.6 L424 79.2 L428 81.5 L432 77.6 L436 80.1 L440 78.6 L444 78.2 L448 81.0 L452 81.0 L456 84.9 L460 82.2 L464 85.1 L468 84.3 L472 85.9 L476 82.1 L480 76.0 L484 84.3 L488 85.6 L492 84.9 L496 80.8 L500 82.6 L504 76.5 L508 84.0 L512 80.9 L516 77.4 L520 74.8 L524 84.2 L528 85.9 L532 75.1 L536 83.6 L540 78.9 L544 75.8 L548 77.5 L552 83.2 L556 84.5 L560 74.5 L564 81.4 L568 74.5 L572 82.6 L576 78.0 L580 84.6 L584 85.8 L588 80.1 L592 86.0 L596 77.7 L600 74.9 L604 81.2 L608 74.4 L612 76.4 L616 78.9 L620 81.3" fill="none" stroke="#1D9E75" stroke-width="1.2"/>
+<g stroke="#1D9E75" stroke-width="1">
+<line x1="260" y1="104" x2="260" y2="110"/><line x1="264" y1="104" x2="264" y2="110"/><line x1="268" y1="104" x2="268" y2="110"/><line x1="272" y1="104" x2="272" y2="110"/><line x1="276" y1="104" x2="276" y2="110"/><line x1="280" y1="104" x2="280" y2="110"/><line x1="284" y1="104" x2="284" y2="110"/><line x1="288" y1="104" x2="288" y2="110"/>
+</g>
+<text x="306" y="112" font-size="11" fill="#1D9E75">one sample every 1 ms</text>
+
+<!-- joint row -->
+<text x="30" y="160" font-size="13" font-weight="500" fill="#D85A30">Motion data</text>
+<text x="30" y="176" font-size="12" fill="#5F5E5A">joint positions or velocities</text>
+<text x="30" y="192" font-size="12" fill="#D85A30">about 100 Hz or more</text>
+<path d="M260 185 C 330 185, 360 150, 430 150 L 560 150 C 600 150, 620 185, 650 185" fill="none" stroke="#D85A30" stroke-width="1.5"/>
+<g fill="#D85A30">
+<circle cx="260" cy="185" r="2.5"/><circle cx="300" cy="182" r="2.5"/><circle cx="340" cy="168" r="2.5"/><circle cx="380" cy="155" r="2.5"/><circle cx="420" cy="150" r="2.5"/><circle cx="460" cy="150" r="2.5"/><circle cx="500" cy="150" r="2.5"/><circle cx="540" cy="150" r="2.5"/><circle cx="580" cy="152" r="2.5"/><circle cx="620" cy="172" r="2.5"/>
+</g>
+<text x="306" y="206" font-size="11" fill="#D85A30">one sample every 10 ms or less</text>
+
+<!-- clock -->
+<rect x="260" y="228" width="390" height="22" rx="4" fill="#F1EFE8" stroke="#888780"/>
+<g stroke="#888780"><line x1="300" y1="228" x2="300" y2="250"/><line x1="380" y1="228" x2="380" y2="250"/><line x1="460" y1="228" x2="460" y2="250"/><line x1="540" y1="228" x2="540" y2="250"/><line x1="620" y1="228" x2="620" y2="250"/></g>
+<text x="30" y="238" font-size="13" font-weight="500" fill="#2C2C2A">Time stamps</text>
+<text x="30" y="254" font-size="12" fill="#5F5E5A">every sample has one; tell us where</text>
+<text x="30" y="270" font-size="12" fill="#5F5E5A">it is taken (sensor, controller, PC)</text>
+<path d="M300 112 L300 228" stroke="#888780" stroke-dasharray="3 3"/>
+<path d="M300 182 L300 228" stroke="#888780" stroke-dasharray="3 3"/>
+
+<!-- two clocks case -->
+<line x1="30" y1="296" x2="650" y2="296" stroke="#D3D1C7"/>
+<text x="30" y="320" font-size="13" font-weight="500" fill="#2C2C2A">Stamped on arrival, or two clocks? Record a sync event seen in both, at start and end</text>
+<path d="M60 360 L180 360 L186 336 L192 372 L198 352 L204 360 L320 360" fill="none" stroke="#1D9E75" stroke-width="1.4"/>
+<path d="M360 360 L480 360 L486 346 L560 346" fill="none" stroke="#D85A30" stroke-width="1.4"/>
+<path d="M186 330 L186 384" stroke="#2C2C2A" stroke-dasharray="3 2"/>
+<path d="M486 330 L486 384" stroke="#2C2C2A" stroke-dasharray="3 2"/>
+<text x="60" y="392" font-size="12" fill="#5F5E5A">F/T: a tap or a sharp move shows as a jump</text>
+<text x="360" y="392" font-size="12" fill="#5F5E5A">joints: the same move, in the other clock</text>
+<text x="340" y="344" font-size="11" fill="#2C2C2A" text-anchor="middle">the offset between the two = the clock difference</text>
+</svg>

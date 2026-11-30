@@ -13,6 +13,19 @@ Notation: axes i = Fx, Fy, Fz, Tx, Ty, Tz in sensor axes (FLU), joints j in the 
 physics step [s], N(0, σ) the normal distribution. â_{j,k,i} is the amplitude of one order line at this step (the design writes the whole order
 component as A_i, so â avoids the clash).
 
+## Where to start
+
+| I want to… | Read |
+|---|---|
+| know whether the model fits my task | [section 0, Intended use](#0-intended-use-not-a-requirement) |
+| see how it compares with a real arm | [Comparison with a real recording (KUKA)](../evaluation/force-torque/real-data-kuka.md) |
+| understand the model in one picture | [Design: vibration = A + B + C](../design/force-torque-vibration.md#in-one-picture-vibration--a--b--c) |
+| know what data to give you, and how to record it | [The data we need from your arm](../design/force-torque-vibration-data-requirements.md) |
+| know how the parameters are found from the data | [Identification, section 6](../design/force-torque-vibration-identification.md#6-method-step-2-use-case-1-first) |
+| know the limits | [section 0.3](#03-with-this-model-what-simulation-shows-and-what-is-left-for-the-real-arm) and [design section 8](../design/force-torque-vibration.md#8-scope-and-assumptions) |
+| implement or configure it | [section 1, Interface](#1-interface) and [section 5, Configuration](#5-configuration) |
+| run it on a Hakoniwa robot arm | [hakoniwa-robot-runtime: KUKA wrist sensor](https://github.com/hakoniwalab/hakoniwa-robot-runtime/blob/main/evaluation/force-torque/kuka-lbr-med14/README.md) |
+
 ## 0. Intended use (not a requirement)
 
 ![Use case 1: force control with a slow or nearly still arm](../design/img/force-torque-use-case-force-control.svg)
