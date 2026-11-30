@@ -15,13 +15,17 @@
 <text x="24" y="180" font-size="11" fill="#2C2C2A" transform="rotate(-90 24 180)" text-anchor="middle">person-hours</text>
 <!-- real only: 8n -> at n=8, 64 -> y=64 -->
 <path d="M90 320 L570 64" stroke="#D85A30" stroke-width="2.2" fill="none"/>
+<!-- 9 left: 20+7n -> n=8 76 -> y=16 -> clip at n=7: 69 -> y=44 -->
+<path d="M90 240 L510 44" stroke="#1D9E75" stroke-width="2" stroke-dasharray="6 4" fill="none"/>
+<text x="100" y="56" font-size="12" fill="#1D9E75">dashed: 9 of 12 left on the cell, 20 once + 7 per round</text>
+<text x="100" y="70" font-size="11" fill="#1D9E75">pays back only after 20 rounds</text>
 <!-- sim first: 20+3n -> n=0 y=240, n=8 44 -> y=144 -->
 <path d="M90 240 L570 144" stroke="#1D9E75" stroke-width="2.2" fill="none"/>
 <circle cx="330" cy="192" r="5" fill="#2C2C2A"/>
-<text x="340" y="212" font-size="12" fill="#2C2C2A">equal after 4 rounds (32 h)</text>
-<text x="470" y="100" font-size="12" fill="#D85A30">real cell only: 8 per round</text>
-<text x="400" y="138" font-size="12" fill="#1D9E75">simulation first: 20 once + 3 per round</text>
-<text x="96" y="232" font-size="11" fill="#1D9E75">one-off recording + identification</text>
-<text x="600" y="300" font-size="11" fill="#5F5E5A" text-anchor="end">a test repeated every release keeps paying back;</text>
-<text x="600" y="314" font-size="11" fill="#5F5E5A" text-anchor="end">a one-off tuning rarely does</text>
+<text x="300" y="226" font-size="12" fill="#2C2C2A">equal after 4 rounds (32 h)</text>
+<text x="520" y="108" font-size="12" fill="#D85A30">real cell only:</text>
+<text x="520" y="122" font-size="12" fill="#D85A30">8 per round</text>
+<text x="440" y="198" font-size="12" fill="#1D9E75">3 of 12 left: 20 once + 3 per round</text>
+<text x="600" y="300" font-size="11" fill="#5F5E5A" text-anchor="end">what decides it: how many conditions still need the cell</text>
+<text x="600" y="314" font-size="11" fill="#5F5E5A" text-anchor="end">(not measured yet; a pilot measures it)</text>
 </svg>

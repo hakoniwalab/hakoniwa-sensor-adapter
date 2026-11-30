@@ -8,7 +8,7 @@
 <!-- left: no -->
 <rect x="16" y="48" width="316" height="300" rx="8" fill="none" stroke="#1D9E75"/>
 <text x="28" y="70" font-size="13" font-weight="500" fill="#1D9E75">No: replay the log</text>
-<text x="28" y="88" fill="#5F5E5A">e.g. a higher threshold against false stops</text>
+<text x="28" y="88" fill="#5F5E5A">e.g. detection only logged, no stop command</text>
 <!-- force trace with thresholds -->
 <line x1="40" y1="230" x2="316" y2="230" stroke="#888780"/>
 <text x="40" y="246" font-size="11" fill="#5F5E5A">time (recorded)</text>
@@ -19,12 +19,13 @@
 <line x1="40" y1="160" x2="316" y2="160" stroke="#378ADD" stroke-dasharray="4 3"/>
 <text x="246" y="156" font-size="11" fill="#378ADD">new threshold</text>
 <g fill="#D85A30"><circle cx="64" cy="184" r="3"/><circle cx="118" cy="186" r="3"/></g>
-<text x="40" y="118" font-size="11" fill="#D85A30">false stops (old)</text>
+<text x="40" y="118" font-size="11" fill="#D85A30">old would trip (logged)</text>
 <text x="160" y="118" font-size="11" fill="#2C2C2A">contact</text>
 <path d="M190 122 L215 180" stroke="#2C2C2A" stroke-width="0.8"/>
-<text x="28" y="280" fill="#2C2C2A">The motion in the log stays valid:</text>
-<text x="28" y="296" fill="#2C2C2A">count the false stops the new value removes.</text>
-<text x="28" y="324" font-weight="500" fill="#1D9E75">→ log analysis is enough, and cheaper</text>
+<text x="28" y="272" fill="#2C2C2A">The arm was not stopped, so the whole segment</text>
+<text x="28" y="288" fill="#2C2C2A">is valid: count the trips of old and new.</text>
+<text x="28" y="306" font-size="11" fill="#888780">(if the old value did stop it, what came after is unknown)</text>
+<text x="28" y="330" font-weight="500" fill="#1D9E75">→ log analysis is enough, and cheaper</text>
 
 <!-- right: yes -->
 <rect x="348" y="48" width="316" height="300" rx="8" fill="none" stroke="#D85A30"/>

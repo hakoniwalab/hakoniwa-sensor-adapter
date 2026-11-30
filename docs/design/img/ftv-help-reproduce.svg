@@ -6,15 +6,17 @@
 <g font-size="12">
 <rect x="16" y="56" width="140" height="64" rx="6" fill="#FAECE7" stroke="#D85A30"/>
 <text x="86" y="80" text-anchor="middle" font-weight="500" fill="#2C2C2A">site log</text>
-<text x="86" y="98" text-anchor="middle" fill="#5F5E5A">"it stopped again"</text>
+<text x="86" y="98" text-anchor="middle" fill="#5F5E5A">tries that stopped</text>
+<text x="86" y="113" text-anchor="middle" fill="#5F5E5A">and that did not</text>
 <path d="M156 88 L186 88" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
 <rect x="190" y="56" width="140" height="64" rx="6" fill="#F1EFE8" stroke="#5F5E5A"/>
 <text x="260" y="80" text-anchor="middle" font-weight="500" fill="#2C2C2A">narrow it down</text>
-<text x="260" y="98" text-anchor="middle" fill="#5F5E5A">speed, pose at the stop</text>
+<text x="260" y="98" text-anchor="middle" fill="#5F5E5A">speed, pose, state</text>
 <path d="M330 88 L360 88" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
 <rect x="364" y="56" width="140" height="64" rx="6" fill="#E1F5EE" stroke="#1D9E75"/>
 <text x="434" y="80" text-anchor="middle" font-weight="500" fill="#2C2C2A">reproduce</text>
-<text x="434" y="98" text-anchor="middle" fill="#5F5E5A">same symptom in sim</text>
+<text x="434" y="98" text-anchor="middle" fill="#5F5E5A">match both: force,</text>
+<text x="434" y="113" text-anchor="middle" fill="#5F5E5A">detection, states</text>
 <path d="M504 88 L534 88" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
 <rect x="538" y="56" width="126" height="64" rx="6" fill="#E1F5EE" stroke="#1D9E75"/>
 <text x="601" y="80" text-anchor="middle" font-weight="500" fill="#2C2C2A">fix, compare</text>
@@ -24,8 +26,8 @@
 <text x="434" y="192" text-anchor="middle" font-weight="500" fill="#2C2C2A">kept as a regression test</text>
 <text x="434" y="210" text-anchor="middle" fill="#5F5E5A">run on every new controller version</text>
 <path d="M300 198 L240 198" stroke="#378ADD" stroke-width="1.4" marker-end="url(#ar)"/>
-<text x="20" y="190" fill="#2C2C2A">only the cases whose stop</text>
-<text x="20" y="206" fill="#2C2C2A">or state sequence changed</text>
-<text x="20" y="222" fill="#2C2C2A">go to the real arm</text>
+<text x="20" y="190" fill="#2C2C2A">real arm checks the cases</text>
+<text x="20" y="206" fill="#2C2C2A">that changed, plus</text>
+<text x="20" y="222" fill="#2C2C2A">representative unchanged ones</text>
 </g>
 </svg>
