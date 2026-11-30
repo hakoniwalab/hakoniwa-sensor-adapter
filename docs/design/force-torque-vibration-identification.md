@@ -18,6 +18,9 @@ own arm, nor which values were measured and which were assumed. This document fi
 
 ## 2. Signals
 
+For customers, sections 2 and 3 are summarized with figures and recording examples in
+[force-torque-vibration-data-requirements.md](force-torque-vibration-data-requirements.md).
+
 | Signal | Requirement | Used for |
 |---|---|---|
 | Wrist force-torque, 6 axes | raw sensor output (not a controller estimate), at f_s ≥ 500 Hz and f_s / 2 above the highest order line (below); the sensor's own filter setting known | everything |

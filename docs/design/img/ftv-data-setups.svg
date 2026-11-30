@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="430" viewBox="0 0 680 430" font-family="Helvetica, Arial, sans-serif">
+<title>Three ways to record the force-torque and the joints</title>
+<rect width="680" height="430" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2C2C2A"/></marker></defs>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">Three ways to record</text>
+
+<!-- column frames -->
+<g fill="none" stroke="#D3D1C7"><rect x="16" y="46" width="208" height="300" rx="8"/><rect x="236" y="46" width="208" height="300" rx="8"/><rect x="456" y="46" width="208" height="300" rx="8"/></g>
+<g font-size="13" font-weight="500" fill="#2C2C2A">
+<text x="28" y="68">A. Sensor box + robot</text>
+<text x="248" y="68">B. ROS 2</text>
+<text x="468" y="68">C. Built-in wrist sensor</text>
+</g>
+
+<!-- A -->
+<g font-size="12">
+<rect x="28" y="84" width="88" height="40" rx="6" fill="#E1F5EE" stroke="#1D9E75"/><text x="72" y="101" text-anchor="middle" fill="#2C2C2A">F/T sensor</text><text x="72" y="116" text-anchor="middle" fill="#5F5E5A">+ network box</text>
+<rect x="124" y="84" width="88" height="40" rx="6" fill="#FAECE7" stroke="#D85A30"/><text x="168" y="101" text-anchor="middle" fill="#2C2C2A">robot</text><text x="168" y="116" text-anchor="middle" fill="#5F5E5A">controller</text>
+<path d="M72 124 L104 188" stroke="#1D9E75" stroke-width="1.4" marker-end="url(#ar)"/>
+<path d="M168 124 L136 188" stroke="#D85A30" stroke-width="1.4" marker-end="url(#ar)"/>
+<text x="24" y="170" fill="#1D9E75" font-size="11">UDP stream</text><text x="24" y="183" fill="#1D9E75" font-size="11">≥ 1 kHz</text>
+<text x="160" y="146" fill="#D85A30" font-size="11">real-time</text><text x="160" y="159" fill="#D85A30" font-size="11">interface,</text><text x="160" y="172" fill="#D85A30" font-size="11">1 ms</text>
+<rect x="64" y="192" width="112" height="40" rx="6" fill="#F1EFE8" stroke="#5F5E5A"/><text x="120" y="209" text-anchor="middle" fill="#2C2C2A">one PC</text><text x="120" y="224" text-anchor="middle" fill="#5F5E5A">stamps both</text>
+<path d="M120 232 L120 262" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="64" y="266" width="112" height="28" rx="4" fill="none" stroke="#888780"/><text x="120" y="284" text-anchor="middle" fill="#2C2C2A">CSV per step</text>
+<text x="28" y="316" fill="#5F5E5A" font-size="11">e.g. ATI Net F/T (RDT, up to 7 kHz)</text>
+<text x="28" y="331" fill="#5F5E5A" font-size="11">+ KUKA LBR FRI (period ≥ 1 ms)</text>
+</g>
+
+<!-- B -->
+<g font-size="12">
+<rect x="248" y="84" width="88" height="40" rx="6" fill="#E1F5EE" stroke="#1D9E75"/><text x="292" y="101" text-anchor="middle" fill="#2C2C2A">F/T driver</text><text x="292" y="116" text-anchor="middle" fill="#5F5E5A">node</text>
+<rect x="344" y="84" width="88" height="40" rx="6" fill="#FAECE7" stroke="#D85A30"/><text x="388" y="101" text-anchor="middle" fill="#2C2C2A">robot driver</text><text x="388" y="116" text-anchor="middle" fill="#5F5E5A">node</text>
+<path d="M292 124 L324 188" stroke="#1D9E75" stroke-width="1.4" marker-end="url(#ar)"/>
+<path d="M388 124 L356 188" stroke="#D85A30" stroke-width="1.4" marker-end="url(#ar)"/>
+<text x="248" y="152" fill="#1D9E75" font-size="11">/wrench</text>
+<text x="378" y="152" fill="#D85A30" font-size="11">/joint_</text><text x="378" y="165" fill="#D85A30" font-size="11">states</text>
+<rect x="284" y="192" width="112" height="40" rx="6" fill="#F1EFE8" stroke="#5F5E5A"/><text x="340" y="209" text-anchor="middle" fill="#2C2C2A">ros2 bag record</text><text x="340" y="224" text-anchor="middle" fill="#5F5E5A">header.stamp</text>
+<path d="M340 232 L340 262" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="284" y="266" width="112" height="28" rx="4" fill="none" stroke="#888780"/><text x="340" y="284" text-anchor="middle" fill="#2C2C2A">MCAP per step</text>
+<text x="248" y="316" fill="#5F5E5A" font-size="11">check first: ros2 topic hz</text>
+<text x="248" y="331" fill="#5F5E5A" font-size="11">stamp = time of measurement</text>
+</g>
+
+<!-- C -->
+<g font-size="12">
+<rect x="478" y="84" width="164" height="40" rx="6" fill="#FAECE7" stroke="#D85A30"/><text x="560" y="101" text-anchor="middle" fill="#2C2C2A">robot controller</text><text x="560" y="116" text-anchor="middle" fill="#1D9E75">joints + wrist F/T</text>
+<path d="M560 124 L560 188" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
+<text x="568" y="152" fill="#2C2C2A" font-size="11">one stream,</text><text x="568" y="165" fill="#2C2C2A" font-size="11">one clock</text>
+<rect x="504" y="192" width="112" height="40" rx="6" fill="#F1EFE8" stroke="#5F5E5A"/><text x="560" y="209" text-anchor="middle" fill="#2C2C2A">PC</text><text x="560" y="224" text-anchor="middle" fill="#5F5E5A">logs the stream</text>
+<path d="M560 232 L560 262" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="504" y="266" width="112" height="28" rx="4" fill="none" stroke="#888780"/><text x="560" y="284" text-anchor="middle" fill="#2C2C2A">CSV per step</text>
+<text x="468" y="316" fill="#5F5E5A" font-size="11">e.g. UR e-Series RTDE, up to 500 Hz</text>
+<text x="468" y="331" fill="#A32D2D" font-size="11">raw sensor values, not an estimate</text>
+</g>
+
+<!-- test file -->
+<rect x="16" y="362" width="648" height="52" rx="8" fill="#F1EFE8" stroke="#888780"/>
+<text x="340" y="384" font-size="13" font-weight="500" fill="#2C2C2A" text-anchor="middle">First: send a 10 s test file (rest + one slow motion)</text>
+<text x="340" y="402" font-size="12" fill="#5F5E5A" text-anchor="middle">we check rates, gaps, the clock, units and axes, and reply before you record the rest</text>
+</svg>
