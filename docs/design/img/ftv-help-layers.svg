@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="330" viewBox="0 0 680 330" font-family="Helvetica, Arial, sans-serif">
+<title>What is fitted and checked, and what a job adds</title>
+<rect width="680" height="330" fill="#FFFFFF"/>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">What is fitted and checked, and what a job adds</text>
+<g font-size="12">
+<rect x="40" y="48" width="440" height="36" rx="6" fill="#E6F1FB" stroke="#378ADD"/>
+<text x="56" y="71" fill="#2C2C2A">customer's control logic (run as it is, in the loop)</text>
+<rect x="40" y="92" width="440" height="36" rx="6" fill="#FAECE7" stroke="#D85A30" stroke-dasharray="5 3"/>
+<text x="56" y="115" fill="#2C2C2A">contact: part stiffness, friction, stop delay</text>
+<rect x="40" y="136" width="440" height="36" rx="6" fill="#E1F5EE" stroke="#1D9E75"/>
+<text x="56" y="159" fill="#2C2C2A">vibration at rest and in slow motion (A + B + C)</text>
+<rect x="40" y="180" width="440" height="36" rx="6" fill="#E1F5EE" stroke="#1D9E75"/>
+<text x="56" y="203" fill="#2C2C2A">sensor noise, range, rate</text>
+<rect x="40" y="224" width="440" height="36" rx="6" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="56" y="247" fill="#2C2C2A">arm motion: physics engine + robot model</text>
+<g font-size="11">
+<text x="496" y="64" fill="#378ADD">yours, unchanged</text>
+<text x="496" y="106" fill="#D85A30" font-weight="500">not fitted yet:</text>
+<text x="496" y="120" fill="#D85A30">fitted per job from contact</text>
+<text x="496" y="150" fill="#1D9E75">fitted and compared (KUKA);</text>
+<text x="496" y="164" fill="#1D9E75">independent check pending</text>
+<text x="496" y="202" fill="#1D9E75">data sheet or rest recording</text>
+<text x="496" y="246" fill="#5F5E5A">MJCF model of the arm</text>
+</g>
+<text x="40" y="290" fill="#2C2C2A">Problems 1, 2 and 6 need the dashed layer when the push-in depth or the stop matters.</text>
+<text x="40" y="308" fill="#5F5E5A">Vibration caused by contact or impacts is outside the model.</text>
+</g>
+</svg>

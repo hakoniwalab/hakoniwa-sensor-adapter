@@ -18,6 +18,7 @@ component as A_i, so â avoids the clash).
 | I want to… | Read |
 |---|---|
 | know whether the model fits my task | [section 0, Intended use](#0-intended-use-not-a-requirement) |
+| see which problems simulation solves, and when a log analysis is enough | [Common problems, and where simulation helps](../design/force-torque-vibration-where-simulation-helps.md) |
 | see how it compares with a real arm | [Comparison with a real recording (KUKA)](../evaluation/force-torque/real-data-kuka.md) |
 | understand the model in one picture | [Design: vibration = A + B + C](../design/force-torque-vibration.md#in-one-picture-vibration--a--b--c) |
 | know what data to give you, and how to record it | [The data we need from your arm](../design/force-torque-vibration-data-requirements.md) |
