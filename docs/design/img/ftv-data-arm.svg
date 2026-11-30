@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="680" height="520" viewBox="0 0 680 520" font-family="Helvetica, Arial, sans-serif">
-<title>The arm, the sensor and the tool</title>
+<title>What the data should come from</title>
 <rect width="680" height="520" fill="#FFFFFF"/>
-<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">The arm, the sensor and the tool</text>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">What the data should come from</text>
 
 <!-- arm -->
 <rect x="50" y="352" width="100" height="18" rx="3" fill="#D3D1C7" stroke="#888780"/>
@@ -39,40 +39,38 @@
 
 <!-- callouts -->
 <g font-size="12" fill="#2C2C2A">
-<text x="40" y="404" font-weight="500" fill="#D85A30">6 joints or more</text>
-<text x="40" y="420" fill="#5F5E5A">position of every joint, while moving</text>
+<text x="40" y="404" font-weight="500" fill="#D85A30">motion data: joint positions or velocities</text>
+<text x="40" y="420" fill="#5F5E5A">one turning joint: the sensor orientation is enough</text>
 </g>
 <path d="M300 268 L230 300" stroke="#1D9E75" stroke-width="1"/>
 <text x="140" y="306" font-size="12" font-weight="500" fill="#1D9E75">6-axis F/T sensor</text>
 <text x="140" y="322" font-size="12" fill="#1D9E75">between flange and tool</text>
 <path d="M342 304 L410 330" stroke="#5F5E5A" stroke-width="1"/>
 <text x="414" y="334" font-size="12" font-weight="500" fill="#2C2C2A">tool: one rigid body</text>
-<text x="414" y="350" font-size="12" fill="#5F5E5A">same in every recording,</text>
-<text x="414" y="366" font-size="12" fill="#5F5E5A">mass and centre of mass known</text>
-<text x="414" y="382" font-size="12" fill="#5F5E5A">(or the calibration poses)</text>
+<text x="414" y="350" font-size="12" fill="#5F5E5A">the same in every recording;</text>
+<text x="414" y="366" font-size="12" fill="#5F5E5A">mass and centre of mass</text>
+<text x="414" y="382" font-size="12" fill="#5F5E5A">if known</text>
 <text x="410" y="236" font-size="12" font-weight="500" fill="#378ADD">tell us the sensor axes</text>
 <text x="410" y="252" font-size="12" fill="#378ADD">on the flange (sketch or photo)</text>
 
 <!-- checklist -->
-<rect x="440" y="56" width="220" height="136" rx="8" fill="none" stroke="#D3D1C7"/>
-<text x="452" y="78" font-size="13" font-weight="500" fill="#2C2C2A">Check before recording</text>
+<rect x="420" y="50" width="244" height="160" rx="8" fill="none" stroke="#D3D1C7"/>
+<text x="432" y="72" font-size="13" font-weight="500" fill="#2C2C2A">What helps most</text>
 <g font-size="12" fill="#5F5E5A">
-<text x="452" y="100">✓ serial arm, 6+ joints</text>
-<text x="452" y="120">✓ joint positions readable</text>
-<text x="452" y="140">✓ F/T sensor at the wrist</text>
-<text x="452" y="160">✓ tool rigid, nothing dragging</text>
-<text x="452" y="180">✓ sensor filter can be set high</text>
+<text x="432" y="94">✓ a physical 6-axis sensor at the wrist</text>
+<text x="432" y="114">✓ motion data logged alongside</text>
+<text x="432" y="134">✓ rest, or motion without contact</text>
+<text x="432" y="154">✓ tool rigid, nothing dragging on it</text>
+<text x="432" y="178" fill="#378ADD">? rates, filter, where the time</text>
+<text x="446" y="194" fill="#378ADD">stamps are taken (unknown is fine)</text>
 </g>
-
 <!-- not accepted -->
 <line x1="30" y1="440" x2="650" y2="440" stroke="#D3D1C7"/>
-<text x="40" y="462" font-size="13" font-weight="500" fill="#A32D2D">Not accepted as the F/T signal</text>
+<text x="40" y="462" font-size="13" font-weight="500" fill="#A32D2D">Not a wrist sensor reading</text>
 <g font-size="12" fill="#5F5E5A">
-<text x="40" y="484">✗ sensor at the base or under the part</text>
-<text x="40" y="502" fill="#888780">measures the whole arm</text>
-<text x="260" y="484">✗ wrench estimated from joint torques</text>
-<text x="260" y="502" fill="#888780">a model, not a sensor reading</text>
-<text x="490" y="484">✗ filtered below 500 Hz</text>
-<text x="490" y="502" fill="#888780">the vibration is gone</text>
+<text x="40" y="484">✗ a sensor at the base or under the part</text>
+<text x="40" y="502" fill="#888780">measures the whole arm, not the wrist</text>
+<text x="340" y="484">✗ a wrench estimated from joint torques</text>
+<text x="340" y="502" fill="#888780">a model: the vibration is not in it</text>
 </g>
 </svg>

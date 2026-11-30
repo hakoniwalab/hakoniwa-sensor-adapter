@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="300" viewBox="0 0 680 300" font-family="Helvetica, Arial, sans-serif">
+<title>Two stages: describe what you have, then agree before any data moves</title>
+<rect width="680" height="300" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2C2C2A"/></marker></defs>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">Two stages</text>
+
+<g font-size="12">
+<!-- stage 1 -->
+<rect x="16" y="48" width="300" height="190" rx="8" fill="none" stroke="#1D9E75"/>
+<text x="28" y="70" font-size="13" font-weight="500" fill="#1D9E75">1. Initial review</text>
+<text x="300" y="70" fill="#1D9E75" text-anchor="end">no files sent</text>
+<rect x="28" y="84" width="130" height="56" rx="6" fill="#E1F5EE" stroke="#1D9E75"/>
+<text x="93" y="106" text-anchor="middle" font-weight="500" fill="#2C2C2A">you describe</text>
+<text x="93" y="124" text-anchor="middle" fill="#5F5E5A">your existing logs</text>
+<path d="M158 112 L180 112" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="184" y="84" width="120" height="56" rx="6" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="244" y="106" text-anchor="middle" font-weight="500" fill="#2C2C2A">we reply</text>
+<text x="244" y="124" text-anchor="middle" fill="#5F5E5A">what it can identify</text>
+<g fill="#5F5E5A" font-size="11">
+<text x="28" y="160">sensor, motion data,</text>
+<text x="28" y="174">rates, filter, stamps,</text>
+<text x="28" y="188">rest or no-contact parts</text>
+<text x="28" y="212" fill="#1D9E75">unknowns are fine</text>
+<text x="184" y="160">identified, inferred</text>
+<text x="184" y="174">or default,</text>
+<text x="184" y="188">per parameter</text>
+</g>
+
+<!-- gate -->
+<path d="M316 143 L360 143" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
+
+<!-- stage 2 -->
+<rect x="364" y="48" width="300" height="190" rx="8" fill="none" stroke="#D85A30"/>
+<text x="376" y="70" font-size="13" font-weight="500" fill="#D85A30">2. After an agreement</text>
+<rect x="376" y="84" width="276" height="44" rx="6" fill="#FAECE7" stroke="#D85A30"/>
+<text x="514" y="102" text-anchor="middle" font-weight="500" fill="#2C2C2A">first: you authorize the data use;</text>
+<text x="514" y="119" text-anchor="middle" fill="#5F5E5A">scope, deliverables, timing, fee in writing</text>
+<path d="M514 128 L514 146" stroke="#2C2C2A" stroke-width="1.4" marker-end="url(#ar)"/>
+<rect x="376" y="150" width="84" height="56" rx="6" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="418" y="172" text-anchor="middle" fill="#2C2C2A">receive</text><text x="418" y="188" text-anchor="middle" fill="#2C2C2A">the files</text>
+<rect x="472" y="150" width="84" height="56" rx="6" fill="#F1EFE8" stroke="#5F5E5A"/>
+<text x="514" y="172" text-anchor="middle" fill="#2C2C2A">detailed</text><text x="514" y="188" text-anchor="middle" fill="#2C2C2A">analysis</text>
+<rect x="568" y="150" width="84" height="56" rx="6" fill="#F1EFE8" stroke="#5F5E5A" stroke-dasharray="4 3"/>
+<text x="610" y="172" text-anchor="middle" fill="#2C2C2A">new recording</text><text x="610" y="188" text-anchor="middle" fill="#5F5E5A">if needed</text>
+<text x="376" y="226" fill="#5F5E5A" font-size="11">new recordings follow section 4 of this page</text>
+</g>
+<text x="340" y="272" font-size="12" fill="#2C2C2A" text-anchor="middle">No recording moves, and no detailed analysis starts, before stage 2's first box.</text>
+</svg>

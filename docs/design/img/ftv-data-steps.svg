@@ -11,7 +11,7 @@
 <text x="28" y="64">Calibration</text><text x="192" y="64">R1 rest</text><text x="356" y="64">R2 speeds</text><text x="520" y="64">R3 start and stop</text>
 <text x="28" y="228">R4 lift and lower</text><text x="192" y="228">R5 repeats</text><text x="356" y="228">R6 orientation</text><text x="520" y="228">R7 taps</text>
 </g>
-<g font-size="11" fill="#D85A30" font-weight="500"><text x="256" y="64">required</text><text x="428" y="64">required</text></g>
+<g font-size="11" fill="#D85A30" font-weight="500"><text x="256" y="64">core</text><text x="428" y="64">core</text></g>
 <text x="590" y="228" font-size="11" fill="#888780">optional</text>
 
 <!-- axes for each card -->
@@ -56,5 +56,5 @@
 <text x="356" y="320">sensor turns ≥ 90°</text><text x="356" y="334">about a horizontal axis;</text><text x="356" y="348">R1 in a second pose</text>
 <text x="520" y="320">arm still, pose of R1</text><text x="520" y="334">5+ light taps</text><text x="520" y="348">2 s or more apart</text>
 </g>
-<text x="340" y="386" font-size="12" fill="#2C2C2A" text-anchor="middle">Minimum: R1 + R2. The others identify more parameters; without them those are left at defaults, and the report says so.</text>
+<text x="340" y="386" font-size="12" fill="#2C2C2A" text-anchor="middle">R1 + R2 identify what use case 1 needs most. Less still gives part of the model (KUKA: one speed, about 5 s).</text>
 </svg>

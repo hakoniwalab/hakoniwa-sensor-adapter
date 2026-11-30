@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="360" viewBox="0 0 680 360" font-family="Helvetica, Arial, sans-serif">
+<title>Sample rate and filter are different limits</title>
+<rect width="680" height="360" fill="#FFFFFF"/>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">Sample rate and filter are different limits</text>
+<!-- frequency axis 0..400 Hz mapped to x 200..640 (1.1 px/Hz) -->
+<g font-size="11" fill="#5F5E5A" text-anchor="middle">
+<line x1="200" y1="300" x2="640" y2="300" stroke="#888780"/>
+<line x1="200" y1="300" x2="200" y2="305" stroke="#888780"/><text x="200" y="318">0</text>
+<line x1="310" y1="300" x2="310" y2="305" stroke="#888780"/><text x="310" y="318">100</text>
+<line x1="420" y1="300" x2="420" y2="305" stroke="#888780"/><text x="420" y="318">200</text>
+<line x1="530" y1="300" x2="530" y2="305" stroke="#888780"/><text x="530" y="318">300</text>
+<line x1="640" y1="300" x2="640" y2="305" stroke="#888780"/><text x="640" y="318">400</text>
+<text x="420" y="338" fill="#2C2C2A">frequency [Hz]</text>
+</g>
+<!-- vibration lines seen on KUKA -->
+<g stroke="#D85A30" stroke-width="2">
+<line x1="244" y1="56" x2="244" y2="300"/><line x1="310" y1="56" x2="310" y2="300"/><line x1="530" y1="56" x2="530" y2="300"/>
+</g>
+<g font-size="11" fill="#D85A30" text-anchor="middle"><text x="244" y="50">40</text><text x="310" y="50">100</text><text x="530" y="50">300</text></g>
+<text x="600" y="50" font-size="11" fill="#D85A30" text-anchor="middle">lines on KUKA</text>
+
+<!-- row 1: 700 samples/s -->
+<text x="20" y="96" font-size="12" font-weight="500" fill="#2C2C2A">700 samples/s</text>
+<text x="20" y="112" font-size="11" fill="#5F5E5A">shows up to 350 Hz</text>
+<rect x="200" y="84" width="385" height="24" fill="#1D9E75" opacity="0.25"/>
+<text x="590" y="100" font-size="11" fill="#1D9E75">350</text>
+<!-- row 2: 500 samples/s -->
+<text x="20" y="156" font-size="12" font-weight="500" fill="#2C2C2A">500 samples/s</text>
+<text x="20" y="172" font-size="11" fill="#5F5E5A">shows up to 250 Hz</text>
+<rect x="200" y="144" width="275" height="24" fill="#1D9E75" opacity="0.25"/>
+<text x="480" y="160" font-size="11" fill="#1D9E75">250</text>
+<text x="540" y="160" font-size="11" fill="#A32D2D">300 Hz line not seen</text>
+<!-- row 3: 100 Hz low-pass at 1 kHz -->
+<text x="20" y="216" font-size="12" font-weight="500" fill="#2C2C2A">1 kHz, low-pass 100 Hz</text>
+<text x="20" y="232" font-size="11" fill="#5F5E5A">40 Hz kept; above 100 Hz</text>
+<text x="20" y="246" font-size="11" fill="#5F5E5A">reduced (tell us the filter)</text>
+<path d="M200 204 L310 204 C 360 204, 400 220, 450 226 L 640 228 L640 228 L640 228" fill="none" stroke="#378ADD" stroke-width="1.6"/>
+<rect x="200" y="204" width="110" height="24" fill="#378ADD" opacity="0.25"/>
+<text x="460" y="220" font-size="11" fill="#378ADD">filter cuts here</text>
+<text x="20" y="282" font-size="11" fill="#2C2C2A">We evaluate the band below both limits.</text>
+</svg>

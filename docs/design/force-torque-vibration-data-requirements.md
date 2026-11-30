@@ -1,149 +1,171 @@
 # Force-torque vibration: the data we need from your arm
 
-This page says what to record on your robot arm so that we can fit the
-[force-torque vibration model](../spec/force-torque-vibration.md) to it and then check the fit on data it has not
-seen. It is the customer-facing summary of sections 2 and 3 of the
+This page says what data lets us fit the [force-torque vibration model](../spec/force-torque-vibration.md) to your
+robot arm and check the fit. It is the customer-facing summary of sections 2, 3 and 5 of the
 [identification design](force-torque-vibration-identification.md); where the two differ, the identification design
 wins.
 
 The scope is use case 1 of the model: force control with the arm nearly still or moving slowly (pressing, insertion,
-polishing, surface following; spec section 0). Nothing touches the tool during the recordings unless a step says so.
+polishing, surface following; spec section 0).
 
-In short:
+## In two stages
 
-1. Check that the arm and the sensor fit (section 1).
-2. Record the signals in section 2, on one clock (section 3), with a set-up like one in section 4.
-3. Send us a 10 s test file first; we check it (section 4.4).
-4. Record the motions of section 5, twice: one set for fitting, one for checking (section 6).
-5. Send the files with the information of section 7.
+![Two stages: describe what you have, then agree before any data moves](img/ftv-data-stages.svg)
 
-## 1. The arm and the sensor
+1. **Initial review: describe what you already have** (section 1). A short description of your existing recordings is
+   enough; no files are sent, and unknowns are fine. We reply with what that data can and cannot identify.
+2. **After an agreement: data, analysis and, if needed, new recordings** (section 4). Only after you authorize the use
+   of the data for the agreed purpose, and the scope, deliverables, timing and fee are agreed in writing, do we receive
+   recordings, analyse them in detail or ask for new ones.
 
-![The arm, the sensor and the tool](img/ftv-data-arm.svg)
+Section 3 shows what the public KUKA recording had and what it gave, as a reference for what an existing log can do.
 
-| Item | Requirement |
+## 1. Initial review: what to tell us
+
+![What the data should come from](img/ftv-data-arm.svg)
+
+| Question | Examples of an answer |
 |---|---|
-| Arm | a serial arm with 6 joints or more |
-| Joints | the controller can output the position of every joint while the arm moves |
-| Gears | any type; the gear ratio of each joint from the data sheet if you have it (we can infer it otherwise) |
-| Force-torque sensor | 6 axes (Fx, Fy, Fz, Tx, Ty, Tz), mounted between the flange and the tool |
-| Tool | one rigid body, the same during all recordings; its mass and centre of mass, or the calibration poses of section 5 |
-| Between sensor and tool | nothing that moves or pulls: no loose cable or hose dragging on the tool, no spring or compliance |
+| Robot and sensor models | "a 7-axis arm, model X; wrist sensor model Y" |
+| Is the wrist force-torque from a **physical 6-axis sensor**? | yes; or "estimated by the controller from joint torques" (see below) |
+| What motion data is logged alongside it? | joint positions, joint velocities, the flange or sensor orientation, nothing |
+| Approximate rates | "force-torque about 1 kHz, joints about 100 Hz", or "unknown" |
+| The sensor's filter setting | "low-pass 200 Hz", "off", or "unknown" |
+| How time stamps are assigned | at the sensor, at the robot controller, on arrival at a PC; one clock or two |
+| What the logs contain | rest; motion without contact; the task with contact; how long each is |
+| Gear ratios | known from a data sheet, or not |
+| Tool | mass and centre of mass, or not known |
 
-Not accepted as the force-torque signal:
+Unknowns are fine: we assess what the description supports first.
 
-- a sensor at the base or under the workpiece (it measures the whole arm, not the wrist);
-- a wrench that the robot controller estimates from joint torques or motor currents (it is a model, not a sensor
-  reading: the vibration we fit is not in it);
-- a signal already filtered below the band we need (section 2), when the filter cannot be turned off.
+What helps most:
 
-## 2. The signals
+- a **physical 6-axis sensor at the wrist**, between the flange and the tool. A wrench that the controller estimates
+  from joint torques or motor currents is a model, not a sensor reading: the vibration we fit is not in it. A sensor
+  at the base or under the workpiece measures the whole arm, not the wrist;
+- **motion data on a known time base**: joint positions or velocities. For the rotation of a single joint, the
+  orientation of the flange or the sensor is enough: the joint speed follows from it (section 3);
+- **rest, or motion without contact**: the vibration is fitted where nothing touches the tool. Recordings of the task
+  with contact are useful for showing results, not for fitting.
 
-![The signals and their rates](img/ftv-data-signals.svg)
+## 2. What a recording can show: sample rate and filter
 
-### 2.1 Force-torque sensor
+![Sample rate and filter are different limits](img/ftv-data-rate-filter.svg)
+
+Two different settings limit which vibration a recording shows:
+
+- **The sample rate** f_s: the recording shows frequencies up to f_s / 2. The KUKA recording (about 700 samples/s) shows
+  up to about 350 Hz, so its line near 300 Hz is visible; a recording at 500 samples/s shows up to 250 Hz and misses
+  it.
+- **The sensor's low-pass filter** f_c: vibration above f_c is attenuated. A recording with a 100 Hz low-pass still
+  shows a 40 Hz line; lines above 100 Hz are reduced by an amount we need the filter setting to undo.
+
+What we can evaluate is the band below both limits. Neither value is the accuracy of the force measurement: that is the
+sensor's range and resolution.
+
+The gear vibration appears as lines at k · N · |q̇| / 2π (order k, gear ratio N, joint speed q̇). With N = 160, k up to
+4 and 45 °/s that is 80 Hz; at 90 °/s, 160 Hz. Faster motions and higher orders need a higher sample rate and filter.
+The lines give the product k · N; to separate k and N we need the gear ratio from a data sheet, or we assume the order
+(2 for a strain-wave gear) and report N as inferred.
+
+## 3. Reference: what the KUKA recording had and gave
+
+| | KUKA public recording (Zenodo 11096791) |
+|---|---|
+| Robot and sensor | KUKA LBR Med 14; ATI Gamma at the wrist |
+| Force-torque | about 700 samples/s; filter setting and calibration range not stated |
+| Motion data | sensor orientation at about 100 Hz; no joint positions, no joint torques |
+| Motion | one joint turning 180° in about 5 s, at one cruise speed (45 °/s), twice; a rest recording |
+
+What it gave (identification design section 5): the arm's modes, the gear line, its amplitude and the broadband floor
+were identified; the gear ratio, the speed exponent and the load direction were inferred; parameters that need a
+second speed or several starts stayed at defaults. The fit used the first rotation and the second set the spread, so
+**an independent check on unseen data has not been done**: that is what a customer recording would add.
+
+## 4. After an agreement: data, analysis and new recordings
+
+This section applies once the customer has authorized the use of the data for the agreed purpose and the scope,
+deliverables, timing and fee are agreed in writing. If the existing recordings support the agreed goal, we use them.
+If parameters must be identified or checked that they do not support, we agree on a new recording with the steps
+below.
+
+### 4.1 Signals for a new recording
+
+![The signals, their rates and their time stamps](img/ftv-data-signals.svg)
+
+Force-torque:
 
 | Item | Unit | Rate | Required | Used for |
 |---|---|---|---|---|
-| Fx, Fy, Fz | N | **500 Hz or more; 1 kHz or more recommended** | yes | everything |
-| Tx, Ty, Tz | N·m | same samples as the forces | yes | everything |
-| Time stamp of each sample | s (or ns) | every sample | yes | aligning with the joints |
-| The sensor's own filter setting | Hz | once | yes | knowing what the sensor already removed |
-| Sensor axes relative to the flange | drawing or rotation | once | yes | the direction of gravity and of the vibration |
-| Sensor model and data sheet | — | once | yes | the noise floor and the resolution |
+| Fx, Fy, Fz; Tx, Ty, Tz | N; N·m | as high as the interface allows: **1 kHz or more** preferred (section 2) | yes | everything |
+| Time stamp of each sample, and where it is taken | s (or ns) | every sample | yes | aligning with the motion data |
+| The sensor's filter setting | Hz | once | yes | undoing the filter (section 2) |
+| Sensor model, range and resolution | — | once | yes | the noise floor |
+| Sensor axes relative to the flange | sketch or photo | once | yes | the direction of gravity and of the vibration |
 
-Raw sensor values: no tare (zeroing) during a recording, or a note of when it happened. If the sensor has a selectable
-low-pass filter, set it as high as it goes and tell us the value.
+Raw sensor values: no tare (zeroing) during a recording, or a note of when it happened. If the filter can be set, set
+it as high as it goes.
 
-Why 500 Hz: the gear vibration appears as lines at k · N · |q̇| / 2π (gear ratio N, joint speed q̇, order k). With
-N = 160, k up to 4 and 45 °/s that is 80 Hz; at 90 °/s, 160 Hz. The sampling rate must be above twice the highest line,
-with margin for the sensor's filter. 1 kHz covers faster motions and higher orders.
-
-### 2.2 Joints (motors)
-
-One row per joint, all joints, the whole time.
+Motion data, all joints the whole time:
 
 | Item | Unit | Rate | Required | Used for |
 |---|---|---|---|---|
-| Position | rad (or deg, say which) | **100 Hz or more**; 1 kHz if available | yes | motor speed, which lines follow which joint |
-| Velocity | rad/s | same | no (we derive it from the position) | as above |
-| Torque, or motor current | N·m, or A | same | for step R4; otherwise no | the load direction of the gear |
-| Time stamp of each sample | s (or ns) | every sample | yes | aligning with the force-torque |
-| Joint names and order | — | once | yes | matching the arm's model |
-| Gear ratio | — | once | recommended | order frequencies |
+| Joint positions or velocities | rad or rad/s (say which) | about 100 Hz or more | yes (or the sensor orientation for a single-joint rotation) | motor speed, which lines follow which joint |
+| Joint torques or motor currents | N·m or A | same | no; helps for step R4 | the load direction of the gear |
+| Time stamp of each sample, and where it is taken | s (or ns) | every sample | yes | aligning with the force-torque |
+| Joint names, gear ratios if known | — | once | names yes; ratios recommended | matching the arm's model; separating k and N |
 
-### 2.3 Optional
+Optional: an accelerometer near the sensor (separates the arm's modes from the sensor noise), a contact flag, a robot
+model (URDF or MJCF).
 
-| Item | Unit | Rate | Used for |
-|---|---|---|---|
-| Accelerometer near the sensor | m/s² | 1 kHz or more | separating the arm's modes from the sensor noise |
-| Contact flag | 0 / 1 | with the force-torque | dropping windows with contact |
-| Robot model (URDF or MJCF) | — | once | the sensor orientation in every pose |
-
-## 3. Points common to all signals
+### 4.2 Points common to all signals
 
 | Point | Why | What to do |
 |---|---|---|
-| **One clock** | the force-torque and the joints must line up to a few ms | stamp every sample from the same clock. With two clocks, record a sync event seen in both (a short sharp joint move, or a tap on the tool) at the start and the end |
+| **Where each time stamp is taken** | the force-torque and the motion must line up to a few ms; stamps taken on arrival at a PC differ from the time of measurement by each link's delay, and the delays differ | tell us where each stamp is taken. Record a sync event seen in both (a short sharp joint move, or a tap on the tool) at the start and the end: it measures the offset |
 | **SI units** | no conversion errors | N, N·m, rad, rad/s, s; say so if a unit differs |
-| **Axes stated** | the direction of the vibration matters | a sketch of the sensor axes on the flange, as in the figure of section 1 |
-| **Raw values** | filters and tare change what we fit | the sensor filter as high as it goes; no tare inside a recording |
+| **Axes stated** | the direction of the vibration matters | a sketch of the sensor axes on the flange |
 | **Same set-up throughout** | the fit is for one arm, one tool, one controller setting | the same tool, payload, controller gains and speed override in every recording; note any change |
-| **No gaps** | missing samples look like vibration | check the sample interval in the test file (section 4.4) |
-| **One file per step** | each step is used for a different parameter | name the files by step (section 5) and set (section 6) |
+| **No gaps** | missing samples look like vibration | check the sample interval in the test file (section 4.3) |
+| **One file per step** | each step is used for a different parameter | name the files by step and set |
 
-## 4. How to record at 1 kHz: examples
+### 4.3 How to record at 1 kHz: examples
 
 ![Three ways to record](img/ftv-data-setups.svg)
 
 The force-torque rate is often the hard part: many robot interfaces stream at 125–500 Hz. Three set-ups that work.
-The product numbers below are from the vendors' documentation; check them for your versions.
+The product numbers are from the vendors' documentation; check them for your versions.
 
-### 4.1 A: a sensor with its own network box, and the robot's real-time interface
+- **A: a sensor with its own network box, and the robot's real-time interface, received by one PC.** Example sensor
+  stream: the ATI Net F/T streams 6 axes over UDP (RDT) at up to 7000 Hz; only one UDP client may receive at a time
+  ([ATI](https://www.ati-ia.com/products/ft/ft_SystemInterfaces.aspx),
+  [netft_driver](https://index.ros.org/p/netft_driver/)). Example robot stream: the KUKA LBR FRI reports measured joint
+  positions and torques at the period set in the robot application; 1 ms is possible, check what your version and
+  client support. The PC stamps both on arrival: the two delays differ, so record the sync event of section 4.2.
+- **B: ROS 2.** Record the drivers' topics with one command, after checking their rates:
 
-The sensor streams to a PC on its own; the robot streams its joints to the same PC. The PC stamps both from its clock.
+  ```bash
+  ros2 topic hz /wrench
+  ros2 topic hz /joint_states
+  ros2 bag record -s mcap -o r1_rest_set1 /wrench /joint_states
+  ```
 
-- Example sensor stream: the ATI Net F/T streams 6 axes over UDP (RDT) at up to 7000 Hz; only one UDP client may
-  receive at a time ([ATI](https://www.ati-ia.com/products/ft/ft_SystemInterfaces.aspx),
-  [netft_driver](https://index.ros.org/p/netft_driver/)). The receive loop on the PC, not the sensor, often limits the
-  rate: check the test file.
-- Example robot stream: the KUKA LBR FRI reports measured joint positions and torques at the period set in the robot
-  application; 1 ms is possible, check what your version and client support.
-
-### 4.2 B: ROS 2
-
-If drivers for the sensor and the robot exist, record their topics with one command.
-
-```bash
-ros2 topic hz /wrench
-ros2 topic hz /joint_states
-ros2 bag record -s mcap -o r1_rest_set1 /wrench /joint_states
-```
-
-- The force-torque topic is `geometry_msgs/WrenchStamped`, the joints `sensor_msgs/JointState`.
-- `header.stamp` must be the time of the measurement, from one clock (section 3).
-- Check with `ros2 topic hz` that the rates of section 2 are reached before recording.
-
-### 4.3 C: a robot with a built-in wrist sensor
-
-The robot controller streams the sensor and the joints together, on one clock.
-
-- Example: a Universal Robots e-Series streams over RTDE at up to 500 Hz, including the raw sensor wrench
+  The force-torque topic is `geometry_msgs/WrenchStamped`, the joints `sensor_msgs/JointState`. Tell us whether each
+  driver sets `header.stamp` to the time of measurement or the time of arrival.
+- **C: a robot with a built-in wrist sensor.** The controller streams the sensor and the joints together, on one
+  clock. Example: a Universal Robots e-Series streams over RTDE at up to 500 Hz, including the raw sensor wrench
   (`ft_raw_wrench`, software 5.9 or later)
-  ([UR](https://docs.universal-robots.com/tutorials/communication-protocol-tutorials/rtde-guide.html)).
-- 500 Hz is the minimum of section 2: enough for slow motions, not for fast ones.
-- Make sure the stream carries the sensor reading, not a model estimate (section 1).
-
-### 4.4 The test file
+  ([UR](https://docs.universal-robots.com/tutorials/communication-protocol-tutorials/rtde-guide.html)). At 500 Hz the
+  recording shows up to 250 Hz (section 2). Make sure the stream carries the sensor reading, not a model estimate.
 
 Before the session, record 10 s of the arm at rest and 10 s of one slow joint motion and send them. We check the
-rates, the gaps, the clock, the units and the axes, and reply before you record the rest.
+rates, the gaps, the time stamps, the units and the axes, and reply before you record the rest.
 
-## 5. What to record
+### 4.4 What to record
 
 ![The recording steps](img/ftv-data-steps.svg)
 
-All steps with the same tool. Arm poses and speeds as in your task, within the limits below.
+All steps with the same tool. Arm poses and speeds as in your task.
 
 | Step | What to record | Duration or count | Needed |
 |---|---|---|---|
@@ -156,28 +178,29 @@ All steps with the same tool. Arm poses and speeds as in your task, within the l
 | R6 orientation | a motion that turns the sensor by 90° or more about a horizontal axis; R1 in a second pose | one of each | recommended |
 | R7 taps | light taps on the tool or the last link with a small hammer, arm still in the pose of R1 | 5 taps or more, 2 s or more apart | optional |
 
-R1 and R2 are the minimum. Without the others the model still runs; the parameters those steps identify are left at
-their defaults or assumed, and the report says which. A motion of your task itself (with or without contact) is
-welcome as an extra file: we show it, but do not fit to it.
+R1 and R2 identify the parameters that use case 1 needs most. Less still gives something: the KUKA recording had one
+cruise speed and a motion of about 5 s, and part of the model was identified from it (section 3). The parameters a
+recording does not support are left at their defaults or inferred, and the report says which.
 
-## 6. Fitting and checking apart
+### 4.5 Fitting and checking apart
 
 ![Fitting set and checking set](img/ftv-data-split.svg)
 
-- Record the steps of section 5 **twice**: set 1 for fitting, set 2 for checking. Best: set 2 on another day.
+- Record the steps **twice**: set 1 for fitting, set 2 for checking. Best: set 2 on another day.
 - Before fitting, we write down the pass criteria with you and do not change them afterwards.
 - The identification reads set 1 only. Set 2 is compared with the simulation once, against the criteria; a failure is
   reported as it is, not tuned away on set 2.
 - Amount: about 10 minutes of recording per set, plus set-up time.
 
-## 7. What to send
+### 4.6 What to send
 
 | Item | Form |
 |---|---|
 | Files | CSV (one per step and set, a header row with names and units) or ROS 2 bags (MCAP) |
 | File names | step and set, for example `r2_speeds_set1.csv` |
 | Arm | model, number of joints, gear ratios if known, URDF or MJCF if you have one |
-| Sensor | model, data sheet, filter setting, axes on the flange (a sketch or a photo with arrows) |
+| Sensor | model, range, resolution, filter setting, axes on the flange (a sketch or a photo with arrows) |
 | Tool | mass, centre of mass, a photo; or the calibration step |
+| Time stamps | where each signal's stamp is taken |
 | Notes | per file: date, pose, speed, anything unusual (a bump, a stop, a tare) |
 | Sharing | what may be shown outside your company, for example normalized plots only |
