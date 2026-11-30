@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="340" viewBox="0 0 680 340" font-family="Helvetica, Arial, sans-serif">
+<title>Where the problems appear in a cell's life</title>
+<rect width="680" height="340" fill="#FFFFFF"/>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#5F5E5A"/></marker></defs>
+<text x="340" y="28" font-size="16" font-weight="500" fill="#2C2C2A" text-anchor="middle">Where the problems appear in a cell's life</text>
+
+<!-- timeline -->
+<path d="M30 120 L650 120" stroke="#5F5E5A" stroke-width="3" marker-end="url(#ar)"/>
+<g font-size="13" font-weight="500" fill="#2C2C2A" text-anchor="middle">
+<text x="100" y="104">before the arm</text>
+<text x="250" y="104">commissioning</text>
+<text x="420" y="104">operation</text>
+<text x="575" y="104">controller updates</text>
+</g>
+<g fill="#5F5E5A"><circle cx="100" cy="120" r="5"/><circle cx="250" cy="120" r="5"/><circle cx="420" cy="120" r="5"/><circle cx="575" cy="120" r="5"/></g>
+
+<g font-size="12">
+<!-- before -->
+<rect x="40" y="144" width="120" height="44" rx="6" fill="none" stroke="#888780" stroke-dasharray="4 3"/>
+<text x="100" y="162" text-anchor="middle" fill="#5F5E5A">choose arm, sensor</text>
+<text x="100" y="178" text-anchor="middle" fill="#888780">not validated yet</text>
+<!-- commissioning -->
+<rect x="176" y="144" width="148" height="34" rx="6" fill="#FAECE7" stroke="#D85A30"/>
+<text x="250" y="166" text-anchor="middle" fill="#2C2C2A">1 cell occupied per try</text>
+<rect x="176" y="186" width="148" height="34" rx="6" fill="#FAECE7" stroke="#D85A30"/>
+<text x="250" y="208" text-anchor="middle" fill="#2C2C2A">6 wait after a stop</text>
+<rect x="176" y="228" width="148" height="34" rx="6" fill="#FAECE7" stroke="#D85A30"/>
+<text x="250" y="250" text-anchor="middle" fill="#2C2C2A">7 new tool, part, pose</text>
+<!-- operation -->
+<rect x="346" y="144" width="148" height="34" rx="6" fill="#FAECE7" stroke="#D85A30"/>
+<text x="420" y="166" text-anchor="middle" fill="#2C2C2A">2 stop only on site</text>
+<rect x="346" y="186" width="148" height="34" rx="6" fill="#FAECE7" stroke="#D85A30"/>
+<text x="420" y="208" text-anchor="middle" fill="#2C2C2A">5 vibration or logic?</text>
+<!-- updates -->
+<rect x="510" y="144" width="130" height="34" rx="6" fill="#FAECE7" stroke="#D85A30"/>
+<text x="575" y="166" text-anchor="middle" fill="#2C2C2A">3 regressions</text>
+<!-- throughout -->
+<rect x="176" y="282" width="464" height="34" rx="6" fill="#E6F1FB" stroke="#378ADD"/>
+<text x="408" y="304" text-anchor="middle" fill="#2C2C2A">4 one real arm, developers queue for it (throughout)</text>
+<!-- link 2 -> 3 -->
+<path d="M494 161 L506 161" stroke="#1D9E75" stroke-width="1.6" marker-end="url(#ar)"/>
+<text x="500" y="200" font-size="11" fill="#1D9E75">a reproduced stop</text>
+<text x="500" y="214" font-size="11" fill="#1D9E75">becomes a test</text>
+</g>
+<text x="40" y="66" font-size="12" fill="#5F5E5A">Numbers are the rows of the table below. Start with 2: once reproduced, it is also the first test of 3.</text>
+</svg>
