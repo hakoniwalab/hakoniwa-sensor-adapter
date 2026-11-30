@@ -29,7 +29,11 @@
 <text x="20" y="172" font-size="11" fill="#5F5E5A">shows up to 250 Hz</text>
 <rect x="200" y="144" width="275" height="24" fill="#1D9E75" opacity="0.25"/>
 <text x="480" y="160" font-size="11" fill="#1D9E75">250</text>
-<text x="540" y="160" font-size="11" fill="#A32D2D">300 Hz line not seen</text>
+<text x="540" y="160" font-size="11" fill="#A32D2D">300 Hz not seen;</text>
+<text x="540" y="174" font-size="11" fill="#A32D2D">unfiltered, it folds</text>
+<text x="540" y="188" font-size="11" fill="#A32D2D">to 200 Hz</text>
+<path d="M530 168 Q 480 190 420 172" fill="none" stroke="#A32D2D" stroke-dasharray="3 2"/>
+<line x1="420" y1="144" x2="420" y2="168" stroke="#A32D2D" stroke-width="2" stroke-dasharray="3 2"/>
 <!-- row 3: 100 Hz low-pass at 1 kHz -->
 <text x="20" y="216" font-size="12" font-weight="500" fill="#2C2C2A">1 kHz, low-pass 100 Hz</text>
 <text x="20" y="232" font-size="11" fill="#5F5E5A">40 Hz kept; above 100 Hz</text>

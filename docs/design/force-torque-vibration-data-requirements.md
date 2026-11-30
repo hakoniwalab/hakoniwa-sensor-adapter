@@ -13,8 +13,10 @@ polishing, surface following; spec section 0).
 ![Two stages: describe what you have, then agree before any data moves](img/ftv-data-stages.svg)
 
 1. **Initial review: describe what you already have** (section 1). A short description of your existing recordings is
-   enough; no files are sent, and unknowns are fine. We reply with what that data can and cannot identify.
-2. **After an agreement: data, analysis and, if needed, new recordings** (section 4). Only after you authorize the use
+   enough; no files are sent, and unknowns are fine. We outline what the recordings may support and what remains
+   uncertain: whether the vibration stands above the noise is only seen in the waveforms.
+2. **After an agreement: data, analysis and, if needed, new recordings** (section 4). The detailed analysis reports
+   each parameter as identified, inferred or left at its default. Only after you authorize the use
    of the data for the agreed purpose, and the scope, deliverables, timing and fee are agreed in writing, do we receive
    recordings, analyse them in detail or ask for new ones.
 
@@ -58,10 +60,15 @@ Two different settings limit which vibration a recording shows:
   up to about 350 Hz, so its line near 300 Hz is visible; a recording at 500 samples/s shows up to 250 Hz and misses
   it.
 - **The sensor's low-pass filter** f_c: vibration above f_c is attenuated. A recording with a 100 Hz low-pass still
-  shows a 40 Hz line; lines above 100 Hz are reduced by an amount we need the filter setting to undo.
+  shows a 40 Hz line; lines above 100 Hz are reduced. The filter setting tells us the usable frequency band.
+- **Aliasing**: a component above f_s / 2 that the filter lets through does not vanish; it folds back below f_s / 2.
+  Recorded at 500 samples/s without enough anti-aliasing filtering, a 300 Hz component appears at 200 Hz and is
+  mistaken for another vibration.
 
-What we can evaluate is the band below both limits. Neither value is the accuracy of the force measurement: that is the
-sensor's range and resolution.
+What we can evaluate is the band below both limits. Neither value is the accuracy of the force measurement, and
+neither are the range and resolution: a value recorded in 0.01 N steps is not necessarily accurate to 0.01 N. If known,
+please share the sensor range, resolution and any calibration information; the noise we fit is measured from the rest
+recording.
 
 The gear vibration appears as lines at k · N · |q̇| / 2π (order k, gear ratio N, joint speed q̇). With N = 160, k up to
 4 and 45 °/s that is 80 Hz; at 90 °/s, 160 Hz. Faster motions and higher orders need a higher sample rate and filter.
@@ -99,12 +106,12 @@ Force-torque:
 |---|---|---|---|---|
 | Fx, Fy, Fz; Tx, Ty, Tz | N; N·m | as high as the interface allows: **1 kHz or more** preferred (section 2) | yes | everything |
 | Time stamp of each sample, and where it is taken | s (or ns) | every sample | yes | aligning with the motion data |
-| The sensor's filter setting | Hz | once | yes | undoing the filter (section 2) |
-| Sensor model, range and resolution | — | once | yes | the noise floor |
+| The sensor's filter setting | Hz | once | yes | determining the usable frequency band (section 2) |
+| Sensor model; range, resolution and calibration information if known | — | once | model yes; the rest if known | context (the noise itself is measured at rest) |
 | Sensor axes relative to the flange | sketch or photo | once | yes | the direction of gravity and of the vibration |
 
-Raw sensor values: no tare (zeroing) during a recording, or a note of when it happened. If the filter can be set, set
-it as high as it goes.
+Raw sensor values: no tare (zeroing) during a recording, or a note of when it happened. If the filter can be set, keep
+its cut-off below half the sample rate (section 2, aliasing), and as high as that allows; tell us the setting.
 
 Motion data, all joints the whole time:
 
@@ -199,7 +206,7 @@ recording does not support are left at their defaults or inferred, and the repor
 | Files | CSV (one per step and set, a header row with names and units) or ROS 2 bags (MCAP) |
 | File names | step and set, for example `r2_speeds_set1.csv` |
 | Arm | model, number of joints, gear ratios if known, URDF or MJCF if you have one |
-| Sensor | model, range, resolution, filter setting, axes on the flange (a sketch or a photo with arrows) |
+| Sensor | model, filter setting, axes on the flange (a sketch or a photo with arrows); range, resolution and calibration information if known |
 | Tool | mass, centre of mass, a photo; or the calibration step |
 | Time stamps | where each signal's stamp is taken |
 | Notes | per file: date, pose, speed, anything unusual (a bump, a stop, a tare) |
