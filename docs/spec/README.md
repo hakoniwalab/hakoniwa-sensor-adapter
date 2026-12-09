@@ -25,6 +25,7 @@ The design rationale is in the design documents:
 | LiDAR (2D and 3D) | [lidar.md](lidar.md) | `RIS-LID-*` |
 | Depth camera | [depth-camera.md](depth-camera.md) | `RIS-DEP-*` |
 | RGB camera | [rgb-camera.md](rgb-camera.md) | `RIS-RGB-*` |
+| Camera frame (colour, depth and segmentation of one capture) | [camera-frame.md](camera-frame.md) | `RIS-CFR-*` |
 | Force-torque sensor | [force-torque.md](force-torque.md) | `FTS-ADP-*` |
 | Force-torque vibration model (host side) | [force-torque-vibration.md](force-torque-vibration.md) | `FTV-*` |
 | Joint sensor (encoder and joint torque) | [joint.md](joint.md) | `JNT-ADP-*` |
