@@ -106,6 +106,8 @@ struct RgbCameraAdapterCapabilities {
 };
 
 /// One depth camera of one vehicle.
+/// For images of one capture returned together (colour, depth, segmentation), or a camera
+/// that draws a world of its own, see ICameraFrameSensorAdapter (camera_frame_sensor_adapter.hpp).
 class IDepthCameraSensorAdapter : public ISensorAdapter {
 public:
     virtual bool step(const SensorPoseTruth& truth, DepthImage& out, std::string& error) = 0;
@@ -114,6 +116,8 @@ public:
 };
 
 /// One RGB camera rig (1..N cameras) of one vehicle; truth is the rig's reference pose.
+/// For images of one capture returned together (colour, depth, segmentation), or a camera
+/// that draws a world of its own, see ICameraFrameSensorAdapter (camera_frame_sensor_adapter.hpp).
 class IRgbCameraSensorAdapter : public ISensorAdapter {
 public:
     virtual bool step(const SensorPoseTruth& truth, RgbImages& out, std::string& error) = 0;
