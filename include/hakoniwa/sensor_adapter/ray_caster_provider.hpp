@@ -43,8 +43,8 @@ struct RayCasterMount {
     std::array<double, 3> position_m{0.0, 0.0, 0.0};
     /// Sensor axes in the body frame, unit quaternion w, x, y, z.
     std::array<double, 4> orientation_wxyz{1.0, 0.0, 0.0, 0.0};
-    /// Root of the subtree the rays never hit (the own vehicle). Empty: the root of body's subtree
-    /// below the world.
+    /// The rays never hit the subtree of body. When not empty, they never hit the subtree of this body
+    /// either (the own vehicle when the sensor sits on a part of it).
     std::string exclude_root_body;
 };
 

@@ -18,7 +18,7 @@ IDs: `RCP-*`.
 | ID | Requirement |
 |---|---|
 | RCP-020 | `create_world` receives the engine (`physics`), the version of the engine headers the host was built with (`physics_version`), and the engine's model and data. With `RayCastPhysics::kMujoco`, model is a `const mjModel*` and data a `const mjData*` |
-| RCP-030 | `RayCasterMount` names the body the sensor is fixed to, the sensor pose in that body's frame, and the root of the subtree the rays never hit. An empty root means the root of the mount body's subtree below the world |
+| RCP-030 | `RayCasterMount` names the body the sensor is fixed to and the sensor pose in that body's frame. The rays never hit the mount body's subtree; a non-empty `exclude_root_body` adds that body's subtree |
 | RCP-040 | One world serves all sensors of one physics world. A host creates it once, after the model is loaded, and destroys it before the model and data |
 | RCP-050 | The host calls `begin_step` once per physics step, after the step and before any sensor of that step casts. `begin_step` may read data; it does not write model or data |
 | RCP-060 | `create_caster` returns a caster for one mount, or nullptr with an error when the mount body or the excluded root does not exist, or is the world |
@@ -35,7 +35,7 @@ can be swapped without changing a point cloud.
 | RCP-100 | A ray starts at the sensor pose of the last physics step (after the last `mj_step` / `mj_forward`), with origin and direction in sensor axes (RIS-COM-020). Direction is unit length |
 | RCP-110 | Visual-only geoms are hit as well as colliding ones (MuJoCo: every geom group) |
 | RCP-120 | Transparent geoms are not hit (MuJoCo: geom alpha 0, or, for a geom with a material, material alpha 0) |
-| RCP-130 | The subtree of the excluded root is never hit, whatever lies in front of it |
+| RCP-130 | The excluded subtrees (RCP-030) are never hit, whatever lies in front of them |
 | RCP-140 | Of geoms hit at the same distance, the one with the smaller geom index is reported |
 | RCP-150 | A hit at distance d is reported when d ≤ max_distance; otherwise the ray has no hit. `distance` is d, `object_id` the geom index, `normal` the surface normal in sensor axes |
 | RCP-160 | `cast` reads model and data and writes neither (MuJoCo: also not the data stack). Casts of different casters of one world, and of one caster on different ray batches, may run at the same time |
