@@ -15,6 +15,7 @@ The design rationale is in the design documents:
 - [IMU adapter](../design/imu-adapter.md)
 - [Magnetometer, barometer and GPS adapters](../design/mag-baro-gps-adapter.md)
 - [External sensor plugin](../design/external-sensor-plugin.md)
+- [Ray caster provider](../design/ray-caster-provider.md)
 
 ## Index
 
@@ -28,6 +29,7 @@ The design rationale is in the design documents:
 | Camera frame (colour, depth and segmentation of one capture) | [camera-frame.md](camera-frame.md) | `RIS-CFR-*` |
 | Force-torque sensor | [force-torque.md](force-torque.md) | `FTS-ADP-*` |
 | Force-torque vibration model (host side) | [force-torque-vibration.md](force-torque-vibration.md) | `FTV-*` |
+| Ray caster provider (implementation side, optional) | [ray-caster-provider.md](ray-caster-provider.md) | `RCP-*` |
 | Joint sensor (encoder and joint torque) | [joint.md](joint.md) | `JNT-ADP-*` |
 | Common rules for drone sensors | [drone-common.md](drone-common.md) | `SEN-COM-*` |
 | Gyroscope | [gyro.md](gyro.md) | `SEN-GYR-*` |
