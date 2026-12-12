@@ -17,9 +17,12 @@ All headers are in `include/hakoniwa/sensor_adapter/`.
 | Rangefinder | `rangefinder_sensor_adapter.hpp` | `IRangefinderSensorAdapter` |
 | LiDAR (2D and 3D) | `lidar_sensor_adapter.hpp` | `ILidarSensorAdapter` |
 | Depth camera and RGB camera | `camera_sensor_adapter.hpp` | `IDepthCameraSensorAdapter`, `IRgbCameraSensorAdapter` |
+| Camera frame (colour, depth and segmentation of one capture) | `camera_frame_sensor_adapter.hpp` | `ICameraFrameSensorAdapter` |
 | 6-axis force-torque sensor | `force_torque_sensor_adapter.hpp` | `IForceTorqueSensorAdapter` |
 | Joint sensors (encoder and joint torque) | `joint_sensor_adapter.hpp` | `IJointSensorAdapter` |
+| Force-torque vibration of a moving arm (host model) | `force_torque_vibration.hpp` | `IForceTorqueVibration`, entry point `hako_sensor_host_model_<name>` |
 | Implementation descriptor (how a host obtains adapters from an implementation) | `sensor_adapter_implementation.hpp` | `SensorAdapterImplementation`, entry point `hako_sensor_adapter_implementation_<name>` |
+| Ray caster provider (an implementation's ray casting, offered to the host) | `ray_caster_provider.hpp` | `RayCasterProvider`, `IRayCastWorld`, entry point `hako_ray_caster_provider_<name>` |
 | External sensor plugin (C ABI) | `external_sensor_plugin.h` | entry point `hako_external_sensor_plugin_v1` |
 
 Each implementation publishes one `SensorAdapterImplementation`: its name and one creation function per sensor type it provides (`nullptr` for the others). The entry point name is fixed by the implementation name, so a host can register an implementation from its name alone, for example from a build option that lists the linked implementations.
@@ -29,7 +32,7 @@ The external sensor plugin ABI lets a host load range and image sensors as a sha
 ## Implementations
 
 - **Reference implementation** (in this repository, implementation name `reference`): returns the true values, nothing else. See [Reference implementation](#reference-implementation).
-- **Hakoniwa sensor models.** Hakoniwa's own sensor error models, used in Hakoniwa products (for example Hakoniwa Drone PRO). Their sources are not public.
+- **Hakoniwa Sensor PRO** (implementation name `hakoniwa`): Hakoniwa Lab's sensor error models (IMU, magnetometer, barometer, GPS, rangefinder, LiDAR, depth and RGB cameras, force-torque with the vibration model, joint), with a fast ray caster provider for MuJoCo worlds. Distributed as binaries with the tests that check them against the specification: [hakoniwa-sensor-pro](https://github.com/hakoniwalab/hakoniwa-sensor-pro). Its sources are not public.
 - **Gazebo gz-sensors adapter** (public): [hakoniwa-sensor-adapter-gazebo](https://github.com/hakoniwalab/hakoniwa-sensor-adapter-gazebo).
 - **Project AirSim core_sim adapter** (public): [hakoniwa-sensor-adapter-airsim](https://github.com/hakoniwalab/hakoniwa-sensor-adapter-airsim).
 
