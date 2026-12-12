@@ -23,6 +23,7 @@ IDs: `RCP-*`.
 | RCP-050 | The host calls `begin_step` once per physics step, after the step and before any sensor of that step casts. `begin_step` may read data; it does not write model or data |
 | RCP-060 | `create_caster` returns a caster for one mount, or nullptr with an error when the mount body or the excluded root does not exist, or is the world |
 | RCP-070 | `create_world` returns nullptr with an error when it cannot serve the world exactly: another engine, an engine version other than the one the provider was built for (MuJoCo: `physics_version` and `mj_version()` both equal to the provider's `mjVERSION_HEADER`), a null model or data, or model features it does not support |
+| RCP-080 | `threads` is the number of threads the casts of the world may use in all, the calling thread included; 0 lets the provider choose. A provider never uses more. The hits do not depend on it (RCP-100..160). A host takes the value from its run-time configuration |
 
 ## 3. Hits
 

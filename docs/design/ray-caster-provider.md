@@ -33,7 +33,8 @@ vibration ([force-torque-vibration.md](force-torque-vibration.md)):
 
 - `SensorAdapterImplementation` (version 1) is not changed. Existing implementation binaries keep working
   with new hosts, and new implementation binaries with old hosts (which never look for the new entry point).
-- `hako_ray_caster_provider_<name>()` returns a `RayCasterProvider` (version 1).
+- `hako_ray_caster_provider_<name>()` returns a `RayCasterProvider` (version 2; version 1 had no
+  `RayCastWorldSetup::threads`, so the two do not mix and a host refuses the other one, RCP-010).
 - A host without a provider, or whose provider refuses the world, casts rays itself as before.
 
 ```text
@@ -65,6 +66,11 @@ versions, and a mismatch would not fail loudly. Host and provider link one MuJoC
 query, including its less obvious rules (visual geoms are hit, transparent ones are not, ties go to the
 smaller geom index, a hit at exactly the maximum distance counts). A provider is then a pure speed-up:
 swapping it changes no point cloud, and a host can check a provider against its own caster.
+
+**Thread count in the world setup.** The threads belong to the world (one pool shared by all its
+casters), so their number is set once, when the world is created (RCP-080). A host reads it from its
+run-time configuration; 0 leaves the choice to the provider. It is a speed setting only: the hits are
+the same for any value.
 
 **Read-only and concurrent.** `cast` writes neither model nor data, not even MuJoCo's stack, so casters can
 run in parallel threads later without a new interface.
