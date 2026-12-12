@@ -10,7 +10,8 @@
 namespace hakoniwa::sensor_adapter {
 
 /// Version of RayCasterProvider. A host refuses a descriptor with another version (RCP-010).
-constexpr std::uint32_t kRayCasterProviderVersion = 1;
+/// Version 2 added RayCastWorldSetup::threads.
+constexpr std::uint32_t kRayCasterProviderVersion = 2;
 
 /// The physics engine whose world the rays are cast into.
 enum class RayCastPhysics : std::uint32_t {
@@ -29,6 +30,9 @@ struct RayCastWorldSetup {
     std::uint32_t physics_version{0};
     const void* model{nullptr};
     const void* data{nullptr};
+    /// Threads the casts of this world may use in all, the calling thread included (RCP-080).
+    /// 0: the provider chooses (for example one per hardware thread). The hits do not depend on it.
+    std::uint32_t threads{0};
 };
 
 /**

@@ -66,6 +66,8 @@ public:
     int steps{0};
 };
 
+std::uint32_t last_threads = 12345;
+
 std::unique_ptr<sa::IRayCastWorld> create_floor_world(const sa::RayCastWorldSetup& setup, std::string& error)
 {
     if (setup.physics != sa::RayCastPhysics::kMujoco || setup.physics_version != kBuiltFor) {
@@ -77,6 +79,7 @@ std::unique_ptr<sa::IRayCastWorld> create_floor_world(const sa::RayCastWorldSetu
         error = "no model or data";
         return nullptr;
     }
+    last_threads = setup.threads;
     return std::make_unique<FloorWorld>();
 }
 
@@ -133,6 +136,11 @@ int main()
     error.clear();
     auto world = provider->create_world(setup, error);
     check(world != nullptr, "RCP-020: the world is created");
+    check(last_threads == 0, "RCP-080: threads is 0 (the provider chooses) unless the host sets it");
+    sa::RayCastWorldSetup four = setup;
+    four.threads = 4;
+    check(provider->create_world(four, error) != nullptr && last_threads == 4,
+          "RCP-080: the provider receives the host's thread count");
     if (!world) return 1;
 
     check(world->begin_step(error), "RCP-050: begin_step succeeds");
