@@ -138,9 +138,9 @@ Matrix3 matrix_from_quaternion(const sa::Quaternion& q)
 sa::Vector3 geodetic_to_nwu_for_test(
     const sa::GeodeticPosition& position, const sa::GeodeticPosition& origin)
 {
-    constexpr double a = 6378137.0;
-    constexpr double f = 1.0 / 298.257223563;
-    constexpr double e2 = f * (2.0 - f);
+    static constexpr double a = 6378137.0;
+    static constexpr double f = 1.0 / 298.257223563;
+    static constexpr double e2 = f * (2.0 - f);
     auto to_ecef = [](const sa::GeodeticPosition& geodetic, double out[3]) {
         const double latitude = geodetic.latitude_deg * kDegToRad;
         const double longitude = geodetic.longitude_deg * kDegToRad;
