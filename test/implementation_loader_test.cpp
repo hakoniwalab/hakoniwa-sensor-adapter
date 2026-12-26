@@ -1,0 +1,158 @@
+// The loader finds implementations by name: linked into the host, or in shared libraries opened
+// when first asked for (docs/spec/implementation-loader.md).
+#include "hakoniwa/sensor_adapter/host/implementation_loader.hpp"
+
+#include <cstdio>
+#include <filesystem>
+#include <fstream>
+#include <string>
+
+namespace sa = hakoniwa::sensor_adapter;
+using sa::host::ImplementationLoader;
+using sa::host::LoadedImplementation;
+
+HAKO_SENSOR_ADAPTER_DECLARE_IMPLEMENTATION(in_program);
+
+namespace {
+
+int failures = 0;
+
+void check(bool condition, const std::string& what)
+{
+    if (!condition) {
+        std::fprintf(stderr, "FAIL: %s\n", what.c_str());
+        ++failures;
+    }
+}
+
+void refused(bool accepted, const std::string& error, const std::string& expected)
+{
+    check(!accepted, "refused: " + expected);
+    check(error.find(expected) != std::string::npos, "the error \"" + error + "\" tells \"" + expected + "\"");
+}
+
+std::string library(const std::string& name)
+{
+    return std::string("loader/loader_") + name + LOADER_TEST_SUFFIX;
+}
+
+std::string write(const std::string& file, const std::string& text)
+{
+    const std::string path = std::string(LOADER_TEST_DIR) + "/" + file;
+    std::ofstream(path) << text;
+    return path;
+}
+
+double answer(const LoadedImplementation& implementation)
+{
+    std::string error;
+    const auto sensor = implementation.adapters->create_joint(sa::JointSensorAdapterSetup{}, error);
+    sa::JointSensorSample out{};
+    sensor->step(sa::JointSensorTruth{}, out, error);
+    return out.position;
+}
+
+// IML-010, IML-020, IML-030, IML-060, IML-120: one implementation in the program and two libraries,
+// all with classes of the same names.
+void two_libraries()
+{
+    const auto config = write("loader_two.json", "{\"other\": 1, \"implementations\": {\"first\": \"" +
+                              library("first") + "\", \"second\": \"" + library("second") + "\"}}");
+    std::string error;
+    const LoadedImplementation* first = nullptr;
+    const LoadedImplementation* second = nullptr;
+    {
+        ImplementationLoader loader;
+        check(loader.add_linked({HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(in_program)(), nullptr, nullptr}, error),
+              "in_program " + error);
+        check(loader.add_config(config, error), "config " + error);
+        const auto* program = loader.find("in_program", error);
+        check(program != nullptr && answer(*program) == 3.0, "the program's own class");
+        first = loader.find("first", error);
+        check(first != nullptr, "first " + error);
+        second = loader.find("second", error);
+        check(second != nullptr, "second " + error);
+        if (first == nullptr || second == nullptr) {
+            return;
+        }
+        check(loader.find("first", error) == first, "asked twice, the same");
+        check(answer(*first) == 1.0 && answer(*second) == 2.0 && answer(*first) == 1.0, "each its own class");
+        check(program != nullptr && answer(*program) == 3.0, "the program's own class again");
+        check(sa::provided_sensor_types(*first->adapters) == std::vector<std::string>{"joint"}, "types");
+        check(first->ray_caster == nullptr && first->host_model == nullptr, "first has sensors only");
+        check(second->ray_caster != nullptr && second->host_model != nullptr, "second has all three");
+    }
+    // IML-070: the libraries stay open.
+    ImplementationLoader loader;
+    check(loader.add_config(config, error), "config again");
+    second = loader.find("second", error);
+    check(second != nullptr && answer(*second) == 2.0, "opened again");
+}
+
+// IML-030: one call for the linked ones too.
+void linked()
+{
+    static sa::SensorAdapterImplementation table;
+    table.name = "linked";
+    ImplementationLoader loader;
+    std::string error;
+    check(loader.add_linked({&table, nullptr, nullptr}, error), "linked " + error);
+    const auto* found = loader.find("linked", error);
+    check(found != nullptr && found->adapters == &table, "linked is found");
+    refused(loader.add_linked({&table, nullptr, nullptr}, error), error, "twice");
+    refused(loader.add_library("linked", "x", error), error, "twice");
+    static sa::SensorAdapterImplementation old;
+    old.name = "old";
+    old.version = 0;
+    refused(loader.add_linked({&old, nullptr, nullptr}, error), error, "version 0");
+    refused(loader.add_linked({}, error), error, "no valid name");
+}
+
+// IML-040, IML-045, IML-050: every refusal names the implementation and the reason.
+void wrong_libraries()
+{
+    ImplementationLoader loader;
+    std::string error;
+    const std::string folder = std::string(LOADER_TEST_DIR) + "/";
+    for (const char* name : {"bad_version", "bad_name", "bad_abi", "no_table"}) {
+        check(loader.add_library(name, folder + library(name), error), std::string("registered ") + name);
+    }
+    check(loader.add_library("missing", folder + "no_such_library", error), "a missing file is registered");
+    check(loader.add_library("third", folder + library("first"), error), "a wrong library is registered");
+    refused(loader.find("bad_version", error) != nullptr, error, "version 999");
+    refused(loader.find("bad_name", error) != nullptr, error, "named other");
+    refused(loader.find("bad_abi", error) != nullptr, error, "built with another library");
+    refused(loader.find("no_table", error) != nullptr, error, "returned nullptr");
+    refused(loader.find("missing", error) != nullptr, error, "cannot open");
+    refused(loader.find("third", error) != nullptr, error, "no hako_sensor_adapter_implementation_third()");
+    refused(loader.find("unknown", error) != nullptr, error, "registered: bad_abi, bad_name");
+}
+
+// IML-020: the configuration file.
+void wrong_configs()
+{
+    ImplementationLoader loader;
+    std::string error;
+    refused(loader.add_config(std::string(LOADER_TEST_DIR) + "/no_such.json", error), error, "cannot open");
+    refused(loader.add_config(write("loader_a.json", "{"), error), error, "not a JSON object");
+    refused(loader.add_config(write("loader_b.json", "{\"implementations\": []}"), error), error, "not an object");
+    refused(loader.add_config(write("loader_c.json", "{\"implementations\": {\"a\": 1}}"), error), error,
+            "implementations.a");
+    refused(loader.add_config(write("loader_d.json", "{\"implementations\": {\"a-b\": \"x\"}}"), error), error,
+            "not a valid implementation name");
+    check(loader.add_config(write("loader_e.json", "{\"sensors\": []}"), error), "no implementations is fine");
+}
+
+}  // namespace
+
+int main()
+{
+    two_libraries();
+    linked();
+    wrong_libraries();
+    wrong_configs();
+    if (failures == 0) {
+        std::puts("implementation_loader_test: OK");
+    }
+    return failures == 0 ? 0 : 1;
+}

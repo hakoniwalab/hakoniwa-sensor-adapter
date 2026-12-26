@@ -1,0 +1,11 @@
+# A library made by hakoniwa_sensor_adapter_add_implementation_library shows its entry points only.
+if(APPLE)
+    execute_process(COMMAND ${NM} -gU ${LIBRARY} OUTPUT_VARIABLE _names RESULT_VARIABLE _result)
+else()
+    execute_process(COMMAND ${NM} -D --defined-only ${LIBRARY} OUTPUT_VARIABLE _names RESULT_VARIABLE _result)
+endif()
+string(REGEX MATCHALL "[^\n]+" _lines "${_names}")
+list(LENGTH _lines _count)
+if(NOT _result EQUAL 0 OR NOT _count EQUAL ${EXPECTED})
+    message(FATAL_ERROR "Expected ${EXPECTED} names, but ${LIBRARY} shows ${_count}:\n${_names}")
+endif()

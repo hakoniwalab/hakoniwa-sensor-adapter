@@ -108,7 +108,33 @@ inline std::vector<std::string> provided_sensor_types(const SensorAdapterImpleme
     extern "C" const ::hakoniwa::sensor_adapter::SensorAdapterImplementation* \
     HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(name)()
 
+/**
+ * @brief The compiler settings that the C++ types of these interfaces depend on, as text.
+ *
+ * HAKO_SENSOR_ADAPTER_DEFINE_IMPLEMENTATION also defines hako_sensor_adapter_abi_<name>(), which
+ * returns this text as the implementation was built. A host that opens an implementation as a
+ * shared library compares it with its own before it touches any C++ type
+ * (host/implementation_loader.hpp).
+ */
+#define HAKO_SENSOR_ADAPTER_ABI_TEXT_(value) #value
+#define HAKO_SENSOR_ADAPTER_ABI_TEXT(value) HAKO_SENSOR_ADAPTER_ABI_TEXT_(value)
+#if defined(_MSC_VER) && defined(_DLL)
+#define HAKO_SENSOR_ADAPTER_ABI \
+    "msvc, shared runtime, iterator debug level " HAKO_SENSOR_ADAPTER_ABI_TEXT(_ITERATOR_DEBUG_LEVEL)
+#elif defined(_MSC_VER)
+#define HAKO_SENSOR_ADAPTER_ABI \
+    "msvc, static runtime, iterator debug level " HAKO_SENSOR_ADAPTER_ABI_TEXT(_ITERATOR_DEBUG_LEVEL)
+#elif defined(_LIBCPP_VERSION)
+#define HAKO_SENSOR_ADAPTER_ABI "libc++, abi " HAKO_SENSOR_ADAPTER_ABI_TEXT(_LIBCPP_ABI_VERSION)
+#elif defined(__GLIBCXX__)
+#define HAKO_SENSOR_ADAPTER_ABI "libstdc++, cxx11 abi " HAKO_SENSOR_ADAPTER_ABI_TEXT(_GLIBCXX_USE_CXX11_ABI)
+#else
+#define HAKO_SENSOR_ADAPTER_ABI "unknown"
+#endif
+
 #define HAKO_SENSOR_ADAPTER_DEFINE_IMPLEMENTATION(name) \
+    extern "C" const char* hako_sensor_adapter_abi_##name(); \
+    extern "C" const char* hako_sensor_adapter_abi_##name() { return HAKO_SENSOR_ADAPTER_ABI; } \
     HAKO_SENSOR_ADAPTER_DECLARE_IMPLEMENTATION(name); \
     extern "C" const ::hakoniwa::sensor_adapter::SensorAdapterImplementation* \
     HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(name)()
