@@ -16,6 +16,10 @@ constexpr std::uint32_t kRayCasterProviderVersion = 2;
 /// The physics engine whose world the rays are cast into.
 enum class RayCastPhysics : std::uint32_t {
     kMujoco = 1,  ///< model is a const mjModel*, data a const mjData*
+    /// model is a gz::sim::Server* and data its gz::sim::EntityComponentManager*. The provider may add a
+    /// system to the server and run paused updates of it (the time stands still) to cast its rays.
+    /// physics_version is the major version of gz-sim. A body is named "<model>::<link>".
+    kGazebo = 2,
 };
 
 /**
