@@ -49,7 +49,23 @@ if(nlohmann_json_FOUND OR EXISTS "${HAKONIWA_SENSOR_ADAPTER_NLOHMANN_JSON_INCLUD
             ${HAKONIWA_SENSOR_ADAPTER_NLOHMANN_JSON_INCLUDE_DIR})
     endif()
     set_target_properties(hakoniwa_sensor_adapter_log PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+    # Finds implementations by name and opens their shared libraries, for hosts
+    # (include/hakoniwa/sensor_adapter/host/implementation_loader.hpp).
+    add_library(hakoniwa_sensor_adapter_loader STATIC src/host/implementation_loader.cpp)
+    target_link_libraries(hakoniwa_sensor_adapter_loader PUBLIC hakoniwa_sensor_adapter PRIVATE ${CMAKE_DL_LIBS})
+    target_compile_features(hakoniwa_sensor_adapter_loader PUBLIC cxx_std_17)
+    if(nlohmann_json_FOUND)
+        target_link_libraries(hakoniwa_sensor_adapter_loader PRIVATE nlohmann_json::nlohmann_json)
+    else()
+        target_include_directories(hakoniwa_sensor_adapter_loader PRIVATE
+            ${HAKONIWA_SENSOR_ADAPTER_NLOHMANN_JSON_INCLUDE_DIR})
+    endif()
+    set_target_properties(hakoniwa_sensor_adapter_loader PROPERTIES POSITION_INDEPENDENT_CODE ON)
 endif()
+
+# For implementations: makes the shared library a host opens by name.
+include(${CMAKE_CURRENT_SOURCE_DIR}/cmake/HakoniwaSensorAdapterImplementationLibrary.cmake)
 
 option(
     HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS
@@ -117,6 +133,47 @@ if(HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS)
         PRIVATE HAKO_FAKE_PLUGIN_PATH="$<TARGET_FILE:fake_external_sensor_plugin>")
     add_dependencies(external_sensor_plugin_contract_test fake_external_sensor_plugin)
     add_test(NAME external_sensor_plugin_contract COMMAND external_sensor_plugin_contract_test)
+
+    if(TARGET hakoniwa_sensor_adapter_loader)
+        # Fake implementations as shared libraries. first and second have a class of the same name
+        # with different sizes, and so has the library linked into the test program (a shared one
+        # where that needs no export list); the others are wrong in one way each.
+        add_executable(implementation_loader_test test/implementation_loader_test.cpp)
+        target_link_libraries(implementation_loader_test PRIVATE hakoniwa_sensor_adapter_loader)
+        target_compile_definitions(implementation_loader_test
+            PRIVATE LOADER_TEST_DIR="${CMAKE_CURRENT_BINARY_DIR}" LOADER_TEST_SUFFIX="${CMAKE_SHARED_MODULE_SUFFIX}")
+        if(WIN32)
+            add_library(fake_in_program STATIC test/implementation_loader/fake_implementation.cpp)
+        else()
+            add_library(fake_in_program SHARED test/implementation_loader/fake_implementation.cpp)
+        endif()
+        target_link_libraries(fake_in_program PUBLIC hakoniwa_sensor_adapter)
+        target_compile_definitions(fake_in_program PRIVATE FAKE_NAME=in_program FAKE_IN_PROGRAM)
+        target_link_libraries(implementation_loader_test PRIVATE fake_in_program)
+        foreach(_fake first second bad_version bad_name bad_abi no_table)
+            add_library(fake_${_fake} STATIC test/implementation_loader/fake_implementation.cpp)
+            target_link_libraries(fake_${_fake} PUBLIC hakoniwa_sensor_adapter)
+            string(TOUPPER ${_fake} _kind)
+            target_compile_definitions(fake_${_fake} PRIVATE FAKE_NAME=${_fake} FAKE_${_kind})
+            set_target_properties(fake_${_fake} PROPERTIES POSITION_INDEPENDENT_CODE ON)
+            set(_offers)
+            if(_fake STREQUAL "second")
+                set(_offers RAY_CASTER HOST_MODEL)
+            endif()
+            hakoniwa_sensor_adapter_add_implementation_library(loader_${_fake}
+                NAME ${_fake} LIBRARIES fake_${_fake} ${_offers})
+            set_target_properties(loader_${_fake} PROPERTIES
+                LIBRARY_OUTPUT_DIRECTORY $<1:${CMAKE_CURRENT_BINARY_DIR}/loader>)
+            add_dependencies(implementation_loader_test loader_${_fake})
+        endforeach()
+        add_test(NAME implementation_loader COMMAND implementation_loader_test)
+        if(UNIX AND CMAKE_NM)
+            add_test(NAME implementation_library_exports
+                COMMAND ${CMAKE_COMMAND} -DNM=${CMAKE_NM} -DAPPLE=${APPLE} -DEXPECTED=4
+                    -DLIBRARY=$<TARGET_FILE:loader_second>
+                    -P ${CMAKE_CURRENT_SOURCE_DIR}/test/implementation_loader/check_exports.cmake)
+        endif()
+    endif()
 
     if(TARGET hakoniwa_sensor_adapter_reference)
         add_executable(reference_implementation_test test/reference_implementation_test.cpp)

@@ -1,0 +1,66 @@
+# Implementation loader
+
+How a host finds an implementation by name, and opens it when it is a shared library.
+Interface: [`host/implementation_loader.hpp`](../../include/hakoniwa/sensor_adapter/host/implementation_loader.hpp)
+(CMake target `hakoniwa_sensor_adapter_loader`, built when nlohmann/json is available).
+
+IDs: `IML-*`.
+
+## 1. For hosts
+
+The host's configuration maps implementation names to shared libraries. Each sensor then names its implementation, so one vehicle can mix them. How a host describes its sensors is its own matter; the loader reads `implementations` only.
+
+```json
+{
+  "implementations": {
+    "gazebo": "lib/hakoniwa_gazebo_sensors.so",
+    "airsim": "lib/hakoniwa_airsim_sensors.so"
+  }
+}
+```
+
+```cpp
+hakoniwa::sensor_adapter::host::ImplementationLoader loader;
+std::string error;
+if (!loader.add_config("sensors.json", error)) { /* report error */ }
+const auto* implementation = loader.find("gazebo", error);
+if (implementation == nullptr) { /* report error */ }
+if (implementation->adapters->create_imu == nullptr) { /* it has no IMU */ }
+auto imu = implementation->adapters->create_imu(setup, error);
+```
+
+| ID | Requirement |
+|---|---|
+| IML-010 | `find(name)` returns what the implementation offers: its table of sensors (`SensorAdapterImplementation`), and its ray caster and host model, which are `nullptr` when it has none |
+| IML-020 | `add_config` reads the object `implementations` of a JSON file: names and library paths. A relative path is relative to that file. Other keys are ignored, and a file without `implementations` registers nothing |
+| IML-030 | `add_linked` registers an implementation linked into the host. `find` treats both kinds alike. A name registered twice is an error |
+| IML-040 | An implementation is refused, with an error that gives its name, its file and the reason, when: the file cannot be opened; an entry point is missing (IML-100); the compiler settings differ (IML-110); an entry point returns `nullptr`; or a descriptor has another version or another name |
+| IML-050 | A library is opened when `find` first asks for it. A registered library that no sensor uses need not exist |
+| IML-060 | Libraries are opened so that their names do not join those of the program (`RTLD_LOCAL`). This alone does not keep two libraries apart: see IML-120 |
+| IML-070 | An accepted library stays open until the process ends, so adapters may outlive the loader |
+| IML-080 | The loader is for start-up, from one thread. It takes no part in the steps: the host calls the adapter directly |
+
+Opening a library runs its code. List only libraries you trust.
+
+## 2. For implementations
+
+| ID | Requirement |
+|---|---|
+| IML-100 | The library defines `hako_sensor_adapter_implementation_<name>()` and `hako_sensor_adapter_abi_<name>()`. `HAKO_SENSOR_ADAPTER_DEFINE_IMPLEMENTATION(<name>)` defines both. `hako_ray_caster_provider_<name>()` and `hako_sensor_host_model_<name>()` are optional |
+| IML-110 | The host and the library use the same C++ standard library with the same settings: the interfaces pass C++ types. The loader compares the text `HAKO_SENSOR_ADAPTER_ABI` of both sides before it touches a C++ type |
+| IML-120 | The library shows these entry points and no other name. Another library in the program may have classes of the same names. On Linux, a library that shows its own takes those of the program and of the libraries linked into it instead, and can crash |
+
+The CMake function `hakoniwa_sensor_adapter_add_implementation_library` makes such a library from the static libraries of an implementation:
+
+```cmake
+hakoniwa_sensor_adapter_add_implementation_library(hakoniwa_gazebo_sensors
+    NAME gazebo LIBRARIES hakoniwa_sensor_adapter_gazebo)
+```
+
+Add `RAY_CASTER` or `HOST_MODEL` when the implementation has them. The static libraries need `POSITION_INDEPENDENT_CODE`.
+
+The comparison of IML-110 covers the C++ standard library and its settings. It does not cover the other libraries an implementation uses, for example the version of a physics engine.
+
+## 3. Tests
+
+`test/implementation_loader_test.cpp` opens fake implementations, and one library for each kind of refusal. The test program and two of the libraries have a class of the same name with different sizes. `test/implementation_loader/check_exports.cmake` checks IML-120.

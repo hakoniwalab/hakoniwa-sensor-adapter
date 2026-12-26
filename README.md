@@ -27,6 +27,8 @@ All headers are in `include/hakoniwa/sensor_adapter/`.
 
 Each implementation publishes one `SensorAdapterImplementation`: its name and one creation function per sensor type it provides (`nullptr` for the others). The entry point name is fixed by the implementation name, so a host can register an implementation from its name alone, for example from a build option that lists the linked implementations.
 
+A host can also open implementations as shared libraries, chosen by name in its configuration: see [Implementation loader](docs/spec/implementation-loader.md) (`host/implementation_loader.hpp`).
+
 The external sensor plugin ABI lets a host load range and image sensors as a shared library. Only C types cross the boundary, so the host and the plugin may be built with different compilers, C runtimes or build configurations.
 
 ## Implementations

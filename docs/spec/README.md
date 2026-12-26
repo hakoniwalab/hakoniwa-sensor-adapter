@@ -38,6 +38,7 @@ The design rationale is in the design documents:
 | Barometer | [barometer.md](barometer.md) | `SEN-BAR-*` |
 | GPS | [gps.md](gps.md) | `SEN-GPS-*` |
 | Sensor logs written by a host (IMU, magnetometer, barometer, GPS) | [sensor-log.md](sensor-log.md) | `LOG-*` |
+| Implementation loader (finding implementations by name, as shared libraries) | [implementation-loader.md](implementation-loader.md) | `IML-*` |
 | Update period: reading and changing an adapter's measurement period | [update-period.md](update-period.md) | `PER-*` |
 
 The drone sensors are specified here, carried over with the same IDs from hakoniwa-drone-core at commit `221afa40809c9edb476f88c71383a43c134d4b9d`.
