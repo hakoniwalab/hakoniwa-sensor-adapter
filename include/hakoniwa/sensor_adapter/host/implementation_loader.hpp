@@ -42,6 +42,7 @@ public:
     bool add_config(const std::string& config_path, std::string& error);
 
     /// The implementation of that name, opened now if needed. nullptr and error on failure.
+    /// It never returns another implementation instead: report the error and do not start.
     const LoadedImplementation* find(const std::string& name, std::string& error);
 
 private:

@@ -35,10 +35,25 @@ auto imu = implementation->adapters->create_imu(setup, error);
 | IML-020 | `add_config` reads the object `implementations` of a JSON file: names and library paths. A relative path is relative to that file. Other keys are ignored, and a file without `implementations` registers nothing |
 | IML-030 | `add_linked` registers an implementation linked into the host. `find` treats both kinds alike. A name registered twice is an error |
 | IML-040 | An implementation is refused, with an error that gives its name, its file and the reason, when: the file cannot be opened; an entry point is missing (IML-100); the compiler settings differ (IML-110); an entry point returns `nullptr`; or a descriptor has another version or another name |
+| IML-045 | The loader never puts another implementation in the place of the one asked for. When `find` cannot give it, it returns `nullptr` and an error, also when other implementations are registered |
 | IML-050 | A library is opened when `find` first asks for it. A registered library that no sensor uses need not exist |
 | IML-060 | Libraries are opened so that their names do not join those of the program (`RTLD_LOCAL`). This alone does not keep two libraries apart: see IML-120 |
 | IML-070 | An accepted library stays open until the process ends, so adapters may outlive the loader |
 | IML-080 | The loader is for start-up, from one thread. It takes no part in the steps: the host calls the adapter directly |
+
+What happens when an implementation is not there:
+
+| Case | Who finds it | What happens |
+|---|---|---|
+| The name is not in `implementations` and not linked | loader | `find` fails; the error lists the registered names |
+| The library file is not there, or cannot be opened | loader | `find` fails; the error gives the file and the system's reason |
+| The library was built with other compiler settings, or its table has another version or name | loader | `find` fails; the error gives both sides |
+| The implementation has no such sensor, for example no LiDAR | host | the creation function is `nullptr` |
+| A registered library is not there, and no sensor names it | nobody | nothing: it is not opened (IML-050) |
+
+| ID | Requirement |
+|---|---|
+| IML-090 | A host asks for the implementations and creates its sensors at start-up. When one fails, it reports the sensor and the error, and does not start. It does not continue without the sensor, and does not take another implementation: a result from sensors the user did not choose would look like a valid one |
 
 Opening a library runs its code. List only libraries you trust.
 

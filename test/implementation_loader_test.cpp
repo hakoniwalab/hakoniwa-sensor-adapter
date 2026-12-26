@@ -108,7 +108,7 @@ void linked()
     refused(loader.add_linked({}, error), error, "no valid name");
 }
 
-// IML-040: every refusal names the implementation and the reason.
+// IML-040, IML-045, IML-050: every refusal names the implementation and the reason.
 void wrong_libraries()
 {
     ImplementationLoader loader;
