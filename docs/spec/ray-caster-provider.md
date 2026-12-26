@@ -17,7 +17,7 @@ IDs: `RCP-*`.
 
 | ID | Requirement |
 |---|---|
-| RCP-020 | `create_world` receives the engine (`physics`), the version of the engine headers the host was built with (`physics_version`), and the engine's model and data. With `RayCastPhysics::kMujoco`, model is a `const mjModel*` and data a `const mjData*` |
+| RCP-020 | `create_world` receives the engine (`physics`), the version of the engine headers the host was built with (`physics_version`), and the engine's model and data. With `RayCastPhysics::kMujoco`, model is a `const mjModel*` and data a `const mjData*`. With `RayCastPhysics::kGazebo`, see section 5 |
 | RCP-030 | `RayCasterMount` names the body the sensor is fixed to and the sensor pose in that body's frame. The rays never hit the mount body's subtree; a non-empty `exclude_root_body` adds that body's subtree |
 | RCP-040 | One world serves all sensors of one physics world. A host creates it once, after the model is loaded, and destroys it before the model and data |
 | RCP-050 | The host calls `begin_step` once per physics step, after the step and before any sensor of that step casts. `begin_step` may read data; it does not write model or data |
@@ -47,3 +47,17 @@ can be swapped without changing a point cloud.
 |---|---|
 | RCP-200 | A host uses a provider only when one is registered and its `create_world` succeeds; otherwise it casts rays itself. When a registered provider refuses, the host logs the reason once |
 | RCP-210 | A host registers at most one provider per physics world |
+
+## 5. Gazebo world
+
+Gazebo gives no object that rays can be cast into without running it: its physics system casts the rays that
+it finds on a link in an update of the server. So a Gazebo world is handed over as the server and its
+entities, and the requirements above hold with the differences below.
+
+| ID | Requirement |
+|---|---|
+| RCP-300 | With `RayCastPhysics::kGazebo`, model is a `gz::sim::Server*` and data its `gz::sim::EntityComponentManager*`; `physics_version` is the major version of gz-sim the host was built with (RCP-070: the provider refuses another). A body is named `<model>::<link>` |
+| RCP-310 | The provider may add a system to the server, and a `cast` may run paused updates of it: the time stands still and nothing moves, but the host's own systems run in them too. This replaces "writes neither" of RCP-050 and RCP-160. Casts of one world do not run at the same time, and the host does not run the server during a cast |
+| RCP-320 | The hits are those of the physics engine's ray query against the collision shapes. Visual-only shapes are not hit and transparency has no effect (instead of RCP-110, RCP-120); RCP-140 does not apply; `object_id` is -1 |
+| RCP-330 | No subtree is excluded (instead of RCP-030, RCP-130): a ray that starts inside or behind a shape of the own vehicle hits it. A sensor starts its rays outside the vehicle, for example at its shortest range |
+| RCP-340 | The host's world must let the physics engine cast rays (for example the bullet collision detector with dartsim). When it does not, `cast` fails with the reason |
