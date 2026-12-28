@@ -1,5 +1,5 @@
 // The reference implementation, driven through the interfaces: the LiDAR against a
-// host-side wall, the force-torque and joint sensors with given truths, and the
+// host-side wall, the force-torque, joint and touch sensors with given truths, and the
 // descriptor. It returns the true values only, so most checks compare with the truth.
 // Each check names the specification rule it covers.
 #include "hakoniwa/sensor_adapter/reference/reference_implementation.hpp"
@@ -283,13 +283,127 @@ void test_joint()
     refused_definitions(make_joint, "joint", R"("delay": 0.001)", "delay");
 }
 
+std::unique_ptr<sa::ITouchSensorAdapter> make_touch(const std::string& json, bool travel, bool force,
+                                                   std::string& error)
+{
+    sa::TouchAdapterSetup setup;
+    setup.config_path = write_file("touch.json", json);
+    setup.physics_step_ns = kStepNs;
+    setup.provides_travel = travel;
+    setup.provides_force = force;
+    return sa::touch_factory(sa::reference::implementation())(setup, error);
+}
+
+const std::string kTravel = R"({"type":"touch","update_rate":500,"measure":"travel",
+    "threshold":{"press":0.002,"release":0.001}})";
+const std::string kForce = R"({"type":"touch","update_rate":200,"measure":"force","threshold":{"press":2}})";
+
+void test_touch_travel()
+{
+    std::string error;
+    auto touch = make_touch(kTravel, true, true, error);
+    check(touch != nullptr, "travel: created " + error);
+    if (!touch) return;
+    const auto caps = touch->capabilities();
+    check(caps.travel && caps.force && caps.hysteresis && caps.deterministic_with_seed &&
+              caps.thread_safe_across_instances,
+          "touch capabilities");
+    sa::TouchSample out;
+    auto step = [&](std::uint64_t k, double travel, bool pressed) {
+        return touch->step({k * kStepNs, travel, 7.0}, out, error) && out.updated && out.pressed == pressed &&
+               !out.has_force && out.force == 0.0 && out.flags == 0;
+    };
+    check(step(0, 0.0015, false), "initially released in the gap (TCH-ADP-210, -230)");
+    check(step(1, 0.002, true), "pressed exactly at press");
+    check(step(2, 0.0015, true), "stays pressed in the gap");
+    check(step(3, 0.001, true), "stays pressed exactly at release");
+    const auto& columns = touch->log_columns();
+    check(columns.size() == 3 && columns[0].name == "true_travel" && columns[0].unit == "m" &&
+              columns[1].name == "true_force" && columns[1].unit == "N" && columns[2].name == "pressed",
+          "touch log columns (TCH-ADP-330)");
+    std::vector<double> values;
+    touch->log_values(values);
+    check(values == std::vector<double>{0.001, 7.0, 1.0}, "both truths logged even when measuring travel");
+    check(!touch->step({5 * kStepNs, 0.0, 0.0}, out, error) && !error.empty(), "wrong time (TCH-ADP-110)");
+    error.clear();
+    check(!touch->step({4 * kStepNs, std::numeric_limits<double>::quiet_NaN(), 0.0}, out, error) && !error.empty(),
+          "non-finite travel (TCH-ADP-240)");
+    touch->log_values(values);
+    check(values == std::vector<double>{0.001, 7.0, 1.0}, "errors leave the log unchanged");
+    check(step(4, 0.0015, true), "retry at the same time keeps the press");
+    check(step(5, 0.0009, false), "released below release");
+    check(step(6, 0.0015, false), "stays released in the gap");
+    check(step(7, 0.002, true) && touch->reset(error) && step(0, 0.0015, false), "reset time and state (TCH-ADP-130)");
+}
+
+void test_touch_force()
+{
+    std::string error;
+    auto touch = make_touch(kForce, false, true, error);
+    check(touch != nullptr, "force: created " + error);
+    if (!touch) return;
+    // 5 ms rounds up to three 2 ms steps.
+    sa::TouchSample out;
+    auto step = [&](std::uint64_t k, double force, double measured, bool pressed) {
+        return touch->step({k * kStepNs, 9.0, force}, out, error) && out.updated == (k % 3 == 0) &&
+               out.sample_time_ns == (k - k % 3) * kStepNs && out.has_force && out.force == measured &&
+               out.pressed == pressed;
+    };
+    check(step(0, 1.0, 1.0, false), "force on the first sample (TCH-ADP-230)");
+    check(step(1, 3.0, 1.0, false) && step(2, 1.5, 1.0, false) && step(3, 1.5, 1.5, false),
+          "a press between samples is missed (TCH-ADP-120, -220)");
+    const double inf = std::numeric_limits<double>::infinity();
+    check(step(4, inf, 1.5, false) && step(5, 0.0, 1.5, false), "only samples check the value");
+    check(!touch->step({6 * kStepNs, 0.0, inf}, out, error) && !error.empty(), "infinite force (TCH-ADP-240)");
+    check(step(6, 2.0, 2.0, true) && step(7, 0.0, 2.0, true) && step(8, 0.0, 2.0, true),
+          "force and press held between samples");
+    std::vector<double> values;
+    touch->log_values(values);
+    check(values == std::vector<double>{0.0, 2.0, 1.0}, "held log with no travel (TCH-ADP-330)");
+    check(step(9, 1.99, 1.99, false), "omitted release defaults to press (TCH-ADP-320)");
+
+    touch = make_touch(R"({"$schema":"sensor","type":"touch","update_rate":1000,"measure":"travel",
+        "threshold":{"press":1,"release":1}})", true, false, error);
+    check(touch && touch->step({0, 1.0, 3.0}, out, error) && out.pressed &&
+              touch->step({kStepNs, 0.0, 3.0}, out, error) && out.updated && !out.pressed,
+          "equal thresholds and a minimum period of one step");
+    if (!touch) return;
+    touch->log_values(values);
+    check(values == std::vector<double>{0.0, 0.0, 0.0}, "no force provided");
+}
+
+void test_touch_refusals()
+{
+    std::string error;
+    auto refused = [&](const std::string& json, bool travel = true, bool force = true) {
+        error.clear();
+        check(!make_touch(json, travel, force, error) && !error.empty(), "touch refusal: " + json);
+    };
+    refused(kTravel, false, true);  // TCH-ADP-020
+    refused(kForce, true, false);
+    refused(R"({"type":"touch","measure":"travel","threshold":{"press":1}})");
+    refused(R"({"type":"touch","update_rate":500,"threshold":{"press":1}})");
+    refused(R"({"type":"touch","update_rate":500,"measure":"pressure","threshold":{"press":1}})");
+    refused(R"({"type":"touch","update_rate":500,"measure":"travel","threshold":{"press":1},"delay":1})");
+    refused(R"({"type":"touch","update_rate":500,"measure":"travel"})");
+    const std::string prefix = R"({"type":"touch","update_rate":500,"measure":"travel","threshold":)";
+    for (const char* threshold : {R"({"release":1})", R"({"press":1,"extra":1})", R"({"press":0})",
+                                  R"({"press":-1})", R"({"press":1,"release":0})", R"({"press":1,"release":-1})",
+                                  R"({"press":1,"release":2})", R"({"press":1e999})", R"({"press":1,"release":1e999})",
+                                  R"({"press":"1"})", R"({"press":1,"release":null})", "[]"}) {
+        refused(prefix + threshold + "}");
+    }
+}
+
 void test_descriptor()
 {
     const auto* entry = HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(reference)();
     check(entry != nullptr && std::string(entry->name) == "reference", "entry point and name");
     const auto types = sa::provided_sensor_types(*entry);
-    check(types == std::vector<std::string>{"lidar", "force_torque", "joint"}, "provides lidar, force_torque and joint");
-    check(entry->create_imu == nullptr && entry->create_rangefinder == nullptr && entry->create_depth_camera == nullptr,
+    check(types == std::vector<std::string>{"rangefinder", "lidar", "force_torque", "joint", "touch"}, "reference sensor types");
+    check(entry->create_rangefinder == &sa::reference::create_rangefinder, "rangefinder factory");
+    check(entry->version == 2 && sa::touch_factory(*entry) == &sa::reference::create_touch, "touch factory");
+    check(entry->create_imu == nullptr && entry->create_depth_camera == nullptr,
           "other types are not provided");
 }
 
@@ -303,6 +417,9 @@ int main()
     test_lidar_errors_and_reset();
     test_force_torque();
     test_joint();
+    test_touch_travel();
+    test_touch_force();
+    test_touch_refusals();
     test_descriptor();
     if (failures != 0) {
         std::fprintf(stderr, "%d check(s) failed\n", failures);

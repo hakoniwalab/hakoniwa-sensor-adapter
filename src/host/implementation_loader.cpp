@@ -4,6 +4,7 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <type_traits>
 
 #include <nlohmann/json.hpp>
 
@@ -90,7 +91,13 @@ bool check_descriptor(const char* what, const Descriptor* descriptor, std::uint3
         error = std::string(what) + " is nullptr";
         return false;
     }
-    if (descriptor->version != version) {
+    if constexpr (std::is_same_v<Descriptor, SensorAdapterImplementation>) {
+        if (!supports_implementation_version(descriptor->version)) {
+            error = std::string(what) + " has version " + std::to_string(descriptor->version) +
+                    ", this host supports versions 1 to " + std::to_string(kSensorAdapterImplementationVersion);
+            return false;
+        }
+    } else if (descriptor->version != version) {
         error = std::string(what) + " has version " + std::to_string(descriptor->version) + ", this host needs " +
                 std::to_string(version);
         return false;

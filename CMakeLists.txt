@@ -114,6 +114,10 @@ if(HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS)
     target_link_libraries(joint_sensor_adapter_contract_test PRIVATE hakoniwa_sensor_adapter)
     add_test(NAME joint_sensor_adapter_contract COMMAND joint_sensor_adapter_contract_test)
 
+    add_executable(touch_sensor_adapter_contract_test test/touch_sensor_adapter_contract.cpp)
+    target_link_libraries(touch_sensor_adapter_contract_test PRIVATE hakoniwa_sensor_adapter)
+    add_test(NAME touch_sensor_adapter_contract COMMAND touch_sensor_adapter_contract_test)
+
     add_executable(sensor_adapter_implementation_contract_test test/sensor_adapter_implementation_contract.cpp)
     target_link_libraries(sensor_adapter_implementation_contract_test PRIVATE hakoniwa_sensor_adapter)
     add_test(NAME sensor_adapter_implementation_contract COMMAND sensor_adapter_implementation_contract_test)
@@ -137,7 +141,7 @@ if(HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS)
     if(TARGET hakoniwa_sensor_adapter_loader)
         # Fake implementations as shared libraries. first and second have a class of the same name
         # with different sizes, and so has the library linked into the test program (a shared one
-        # where that needs no export list); the others are wrong in one way each.
+        # where that needs no export list). version_one has the old table layout.
         add_executable(implementation_loader_test test/implementation_loader_test.cpp)
         target_link_libraries(implementation_loader_test PRIVATE hakoniwa_sensor_adapter_loader)
         target_compile_definitions(implementation_loader_test
@@ -150,7 +154,7 @@ if(HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS)
         target_link_libraries(fake_in_program PUBLIC hakoniwa_sensor_adapter)
         target_compile_definitions(fake_in_program PRIVATE FAKE_NAME=in_program FAKE_IN_PROGRAM)
         target_link_libraries(implementation_loader_test PRIVATE fake_in_program)
-        foreach(_fake first second bad_version bad_name bad_abi no_table)
+        foreach(_fake first second version_one bad_version bad_name bad_abi no_table)
             add_library(fake_${_fake} STATIC test/implementation_loader/fake_implementation.cpp)
             target_link_libraries(fake_${_fake} PUBLIC hakoniwa_sensor_adapter)
             string(TOUPPER ${_fake} _kind)
@@ -181,8 +185,14 @@ if(HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS)
         target_compile_definitions(reference_implementation_test
             PRIVATE REFERENCE_TEST_DIR="${CMAKE_CURRENT_BINARY_DIR}")
         add_test(NAME reference_implementation COMMAND reference_implementation_test)
+
+        add_executable(reference_rangefinder_test test/reference_rangefinder_test.cpp)
+        target_link_libraries(reference_rangefinder_test PRIVATE hakoniwa_sensor_adapter_reference)
+        target_compile_definitions(reference_rangefinder_test
+            PRIVATE REFERENCE_TEST_DIR="${CMAKE_CURRENT_BINARY_DIR}")
+        add_test(NAME reference_rangefinder COMMAND reference_rangefinder_test)
     else()
-        message(STATUS "nlohmann/json not found: the reference implementation and its test are skipped")
+        message(STATUS "nlohmann/json not found: the reference implementation and its tests are skipped")
     endif()
 
     # Sensor definition schema: examples and docs/spec examples (needs Python with jsonschema).

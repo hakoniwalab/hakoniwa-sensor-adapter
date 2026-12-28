@@ -108,6 +108,16 @@ int main()
 
     sa::SensorAdapterImplementation all;
     check(sa::provided_sensor_types(all).empty(), "an empty descriptor provides nothing");
+    check(sa::touch_factory(all) == nullptr, "a version 2 descriptor can omit touch");
+    all.create_touch = [](const sa::TouchAdapterSetup&, std::string&) {
+        return std::unique_ptr<sa::ITouchSensorAdapter>{};
+    };
+    all.version = 1;
+    check(sa::touch_factory(all) == nullptr && sa::provided_sensor_types(all).empty(),
+          "version 1 ignores the touch field");
+    all.version = 2;
+    check(sa::touch_factory(all) == all.create_touch && sa::provided_sensor_types(all) == std::vector<std::string>{"touch"},
+          "version 2 exposes the touch factory and type");
 
     if (failures != 0) {
         std::fprintf(stderr, "%d check(s) failed\n", failures);

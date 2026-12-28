@@ -89,6 +89,22 @@ void two_libraries()
     check(second != nullptr && answer(*second) == 2.0, "opened again");
 }
 
+// IML-130: an old table ends at the joint factory.
+void version_one()
+{
+    ImplementationLoader loader;
+    std::string error;
+    check(loader.add_library("version_one", std::string(LOADER_TEST_DIR) + "/" + library("version_one"), error),
+          "register version_one");
+    const auto* found = loader.find("version_one", error);
+    check(found != nullptr, "load version_one " + error);
+    if (!found) return;
+    const auto& table = *found->adapters;
+    check(table.version == 1 && table.create_joint && answer(*found) == 1.0, "version 1 joint works");
+    check(sa::touch_factory(table) == nullptr, "version 1 has no touch factory");
+    check(sa::provided_sensor_types(table) == std::vector<std::string>{"joint"}, "version 1 lists only joint");
+}
+
 // IML-030: one call for the linked ones too.
 void linked()
 {
@@ -120,6 +136,9 @@ void wrong_libraries()
     check(loader.add_library("missing", folder + "no_such_library", error), "a missing file is registered");
     check(loader.add_library("third", folder + library("first"), error), "a wrong library is registered");
     refused(loader.find("bad_version", error) != nullptr, error, "version 999");
+    check(error.find("supports versions 1 to " + std::to_string(sa::kSensorAdapterImplementationVersion)) !=
+              std::string::npos,
+          "the error gives the supported versions");
     refused(loader.find("bad_name", error) != nullptr, error, "named other");
     refused(loader.find("bad_abi", error) != nullptr, error, "built with another library");
     refused(loader.find("no_table", error) != nullptr, error, "returned nullptr");
@@ -148,6 +167,7 @@ void wrong_configs()
 int main()
 {
     two_libraries();
+    version_one();
     linked();
     wrong_libraries();
     wrong_configs();

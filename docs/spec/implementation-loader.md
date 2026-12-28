@@ -34,7 +34,7 @@ auto imu = implementation->adapters->create_imu(setup, error);
 | IML-010 | `find(name)` returns what the implementation offers: its table of sensors (`SensorAdapterImplementation`), and its ray caster and host model, which are `nullptr` when it has none |
 | IML-020 | `add_config` reads the object `implementations` of a JSON file: names and library paths. A relative path is relative to that file. Other keys are ignored, and a file without `implementations` registers nothing |
 | IML-030 | `add_linked` registers an implementation linked into the host. `find` treats both kinds alike. A name registered twice is an error |
-| IML-040 | An implementation is refused, with an error that gives its name, its file and the reason, when: the file cannot be opened; an entry point is missing (IML-100); the compiler settings differ (IML-110); an entry point returns `nullptr`; or a descriptor has another version or another name |
+| IML-040 | The loader refuses an implementation if it cannot open the file, a required entry point is missing (IML-100), the compiler settings differ (IML-110), an entry point returns `nullptr`, or a descriptor has an unsupported version or a different name. The error gives the implementation name, the file for a shared library and the reason. For a version mismatch it gives the version found and the versions the host supports (IML-130) |
 | IML-045 | The loader never puts another implementation in the place of the one asked for. When `find` cannot give it, it returns `nullptr` and an error, also when other implementations are registered |
 | IML-050 | A library is opened when `find` first asks for it. A registered library that no sensor uses need not exist |
 | IML-060 | Libraries are opened so that their names do not join those of the program (`RTLD_LOCAL`). This alone does not keep two libraries apart: see IML-120 |
@@ -47,7 +47,7 @@ What happens when an implementation is not there:
 |---|---|---|
 | The name is not in `implementations` and not linked | loader | `find` fails; the error lists the registered names |
 | The library file is not there, or cannot be opened | loader | `find` fails; the error gives the file and the system's reason |
-| The library was built with other compiler settings, or its table has another version or name | loader | `find` fails; the error gives both sides |
+| The library was built with other compiler settings, or its table has an unsupported version or a different name | loader | `find` fails; the error gives both sides |
 | The implementation has no such sensor, for example no LiDAR | host | the creation function is `nullptr` |
 | A registered library is not there, and no sensor names it | nobody | nothing: it is not opened (IML-050) |
 
@@ -64,6 +64,7 @@ Opening a library runs its code. List only libraries you trust.
 | IML-100 | The library defines `hako_sensor_adapter_implementation_<name>()` and `hako_sensor_adapter_abi_<name>()`. `HAKO_SENSOR_ADAPTER_DEFINE_IMPLEMENTATION(<name>)` defines both. `hako_ray_caster_provider_<name>()` and `hako_sensor_host_model_<name>()` are optional |
 | IML-110 | The host and the library use the same C++ standard library with the same settings: the interfaces pass C++ types. The loader compares the text `HAKO_SENSOR_ADAPTER_ABI` of both sides before it touches a C++ type |
 | IML-120 | The library shows these entry points and no other name. Another library in the program may have classes of the same names. On Linux, a library that shows its own takes those of the program and of the libraries linked into it instead, and can crash |
+| IML-130 | A host accepts the sensor table versions for which `supports_implementation_version()` returns true. This host accepts versions 1 and 2. A version 1 table ends at `create_joint` and has no touch sensor. The host reads the touch factory through `touch_factory()`, which returns `nullptr` for version 1. The ray caster and host model each require their own current version |
 
 The CMake function `hakoniwa_sensor_adapter_add_implementation_library` makes such a library from the static libraries of an implementation:
 
