@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://hakoniwa-lab.net/schema/hakoniwa-sensor-adapter/implementation-libraries/v1",
+  "title": "Hakoniwa sensor adapter: implementation libraries",
+  "description": "The part of a host configuration read by the implementation loader. The loader checks for repeated names when it reads the JSON text.",
+  "type": "object",
+  "properties": {
+    "implementations": {
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[A-Za-z_]",
+        "not": {
+          "pattern": "[^A-Za-z0-9_]"
+        }
+      },
+      "additionalProperties": {
+        "type": "string",
+        "minLength": 1,
+        "description": "Shared library path. Relative paths start in the directory of the configuration file."
+      }
+    }
+  },
+  "additionalProperties": true
+}

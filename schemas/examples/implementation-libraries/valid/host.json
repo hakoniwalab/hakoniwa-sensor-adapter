@@ -1,0 +1,7 @@
+{
+  "implementations": {
+    "first": "lib/first.so",
+    "_second2": "lib/second.so"
+  },
+  "sensors": []
+}

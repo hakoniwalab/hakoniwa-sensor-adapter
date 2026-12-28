@@ -1,0 +1,5 @@
+{
+  "implementations": {
+    "1st": "lib/first.so"
+  }
+}

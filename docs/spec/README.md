@@ -120,6 +120,8 @@ The common definition format of the rangefinder, LiDAR, depth camera, RGB camera
 
 The IMU, magnetometer, barometer and GPS adapters read a format of their own implementation ([IMU adapter, 3.5](../design/imu-adapter.md)); the schema does not cover them.
 
+The [implementation libraries schema](../../schemas/implementation-libraries.schema.json) describes the optional `implementations` object in the host configuration. The [implementation loader](implementation-loader.md) reads this object and ignores the host's other settings.
+
 ## 7. Pinhole camera (depth camera and RGB camera)
 
 | ID | Requirement |
