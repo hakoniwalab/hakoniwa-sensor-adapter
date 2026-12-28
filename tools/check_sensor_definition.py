@@ -8,7 +8,7 @@ min < max, clip near < far, scan max_angle >= min_angle).
 Usage:
   python tools/check_sensor_definition.py FILE...   (exit 1 when any file fails)
   python tools/check_sensor_definition.py --self-test
-      Every file in schemas/examples/valid and every JSON example in docs/spec
+      Every file in schemas/examples/valid and every sensor definition in docs/spec
       must pass; every file in schemas/examples/invalid must fail.
 As a module: problems(definition) returns the list of problems of one parsed file.
 """
@@ -62,7 +62,12 @@ def self_test(schema):
     cases = [(str(p.relative_to(ROOT)), json.loads(p.read_text(encoding="utf-8"))) for p in passing]
     for page in sorted((ROOT / "docs" / "spec").glob("*.md")):
         for index, block in enumerate(re.findall(r"```json\n(.*?)```", page.read_text(encoding="utf-8"), re.S)):
-            cases.append((f"{page.relative_to(ROOT)} example {index + 1}", json.loads(block)))
+            # Some pages show JSON fragments or host settings.
+            if not block.lstrip().startswith("{"):
+                continue
+            definition = json.loads(block)
+            if "type" in definition:
+                cases.append((f"{page.relative_to(ROOT)} example {index + 1}", definition))
     for name, definition in cases:
         found = problems(definition, schema)
         if found:
