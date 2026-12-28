@@ -14,11 +14,18 @@
 #include "hakoniwa/sensor_adapter/lidar_sensor_adapter.hpp"
 #include "hakoniwa/sensor_adapter/mag_sensor_adapter.hpp"
 #include "hakoniwa/sensor_adapter/rangefinder_sensor_adapter.hpp"
+#include "hakoniwa/sensor_adapter/touch_sensor_adapter.hpp"
 
 namespace hakoniwa::sensor_adapter {
 
-/// Version of SensorAdapterImplementation. A host refuses a descriptor with another version.
-constexpr std::uint32_t kSensorAdapterImplementationVersion = 1;
+/// Version of SensorAdapterImplementation. Version 2 added create_touch at the end.
+constexpr std::uint32_t kSensorAdapterImplementationVersion = 2;
+
+/// Whether a host built with this header can use a descriptor of that version; it refuses the others.
+constexpr bool supports_implementation_version(std::uint32_t version)
+{
+    return version == 1 || version == kSensorAdapterImplementationVersion;
+}
 
 /// Creates one adapter. Returns nullptr and sets error on failure.
 template <class Adapter, class Setup>
@@ -49,13 +56,22 @@ struct SensorAdapterImplementation {
     SensorAdapterFactory<IRgbCameraSensorAdapter, RgbCameraAdapterSetup> create_rgb_camera{nullptr};
     SensorAdapterFactory<IForceTorqueSensorAdapter, ForceTorqueAdapterSetup> create_force_torque{nullptr};
     SensorAdapterFactory<IJointSensorAdapter, JointSensorAdapterSetup> create_joint{nullptr};
+    /// Not there in a version 1 descriptor: read it with touch_factory().
+    SensorAdapterFactory<ITouchSensorAdapter, TouchAdapterSetup> create_touch{nullptr};
 };
+
+/// create_touch, or nullptr when the descriptor has no touch sensor or is too old to have the field.
+inline SensorAdapterFactory<ITouchSensorAdapter, TouchAdapterSetup> touch_factory(
+    const SensorAdapterImplementation& implementation)
+{
+    return implementation.version >= 2 ? implementation.create_touch : nullptr;
+}
 
 /**
  * @brief The sensor types a descriptor provides, in a fixed order.
  *
  * Type names: imu, mag, baro, gps, rangefinder, lidar, depth_camera, rgb_camera,
- * force_torque, joint.
+ * force_torque, joint, touch.
  */
 inline std::vector<std::string> provided_sensor_types(const SensorAdapterImplementation& implementation)
 {
@@ -70,6 +86,7 @@ inline std::vector<std::string> provided_sensor_types(const SensorAdapterImpleme
     if (implementation.create_rgb_camera) types.emplace_back("rgb_camera");
     if (implementation.create_force_torque) types.emplace_back("force_torque");
     if (implementation.create_joint) types.emplace_back("joint");
+    if (touch_factory(implementation)) types.emplace_back("touch");
     return types;
 }
 
