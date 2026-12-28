@@ -12,6 +12,8 @@ The design rationale is in the design documents:
 - [Force-torque sensor adapter](../design/force-torque-adapter.md)
 - [Force-torque vibration of a moving arm](../design/force-torque-vibration.md)
 - [Joint sensor adapter](../design/joint-sensor-adapter.md)
+- [Touch sensor adapter](../design/touch-sensor-adapter.md)
+- [Reference rangefinder: an ultrasonic cone](../design/reference-rangefinder.md)
 - [IMU adapter](../design/imu-adapter.md)
 - [Magnetometer, barometer and GPS adapters](../design/mag-baro-gps-adapter.md)
 - [External sensor plugin](../design/external-sensor-plugin.md)
@@ -31,6 +33,7 @@ The design rationale is in the design documents:
 | Force-torque vibration model (host side) | [force-torque-vibration.md](force-torque-vibration.md) | `FTV-*` |
 | Ray caster provider (implementation side, optional) | [ray-caster-provider.md](ray-caster-provider.md) | `RCP-*` |
 | Joint sensor (encoder and joint torque) | [joint.md](joint.md) | `JNT-ADP-*` |
+| Touch sensor (travel or force) | [touch.md](touch.md) | `TCH-ADP-*` |
 | Common rules for drone sensors | [drone-common.md](drone-common.md) | `SEN-COM-*` |
 | Gyroscope | [gyro.md](gyro.md) | `SEN-GYR-*` |
 | Accelerometer | [accelerometer.md](accelerometer.md) | `SEN-ACC-*` |
@@ -53,6 +56,7 @@ IDs are not consecutive: gaps are intentional.
 | `RIS-<part>-<nnn>` | Range and image sensors |
 | `FTS-ADP-<nnn>` | Force-torque sensor adapter. Separate from `RIS` because the host supplies the truth force directly |
 | `JNT-ADP-<nnn>` | Joint sensor adapter |
+| `TCH-ADP-<nnn>` | Touch sensor adapter |
 
 Parts of `RIS`:
 
@@ -112,7 +116,7 @@ This model is shared by the rangefinder, LiDAR and depth camera. The "true range
 | RIS-COM-180 | The configuration is one JSON file. If `type` does not match the sensor kind, a required item is missing, or a value is out of range, creation fails (nullptr and an error string). No exception crosses the interface |
 | RIS-COM-190 | The log columns are fixed at creation and do not change |
 
-The common definition format of the rangefinder, LiDAR, depth camera, RGB camera, force-torque sensor and joint sensor is also given as a JSON Schema: [schemas/sensor-definition.schema.json](../../schemas/sensor-definition.schema.json), one definition per `type` under `$defs`. The schema checks each field and rejects unknown keys. The rules that span fields (range.min < range.max, clip.near < clip.far, max_angle ≥ min_angle) are checked by the adapter at creation and by [tools/check_sensor_definition.py](../../tools/check_sensor_definition.py), which checks files against both. The optional `output` settings (LiDAR and RGB camera) are for hosts that publish the values themselves, such as the [external sensor plugin](../design/external-sensor-plugin.md); hosts that configure their outputs elsewhere ignore them.
+The common definition format of the rangefinder, LiDAR, depth camera, RGB camera, force-torque sensor, joint sensor and touch sensor is also given as a JSON Schema: [schemas/sensor-definition.schema.json](../../schemas/sensor-definition.schema.json), one definition per `type` under `$defs`. The schema checks each field and rejects unknown keys. The rules that span fields (range.min < range.max, clip.near < clip.far, max_angle ≥ min_angle, threshold.release ≤ threshold.press) are checked by the adapter at creation and by [tools/check_sensor_definition.py](../../tools/check_sensor_definition.py), which checks files against both. The optional `output` settings (LiDAR and RGB camera) are for hosts that publish the values themselves, such as the [external sensor plugin](../design/external-sensor-plugin.md); hosts that configure their outputs elsewhere ignore them.
 
 The IMU, magnetometer, barometer and GPS adapters read a format of their own implementation ([IMU adapter, 3.5](../design/imu-adapter.md)); the schema does not cover them.
 

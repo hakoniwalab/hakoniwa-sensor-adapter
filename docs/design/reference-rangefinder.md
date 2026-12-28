@@ -24,7 +24,20 @@ go through the host's `IRayCaster`, so the calculation knows no physics engine.
 | Noise given in percent | not read from the file | `percent` | RIS-COM-130 |
 | Seed | one fixed seed, the same for every sensor; reset does not restart it | from the host's seed and the sensor's name; reset restarts it | RIS-COM-090 to -110 |
 
-With no noise and no rounding, and a hit inside the range, the two give the same value.
+With no noise and no rounding, and a hit inside the range, the two give the same value. Checked with both programs in
+one MuJoCo scene, 20,000 random sensor poses per row, both with the ray function of the engine. The original's maximum
+or minimum in place of our +inf or -inf counts as the same answer:
+
+| Cone | Hits | Bit-identical | Largest difference [m] | Nothing hit | Nearer than the minimum | Different answers |
+|---|---|---|---|---|---|---|
+| 1 ray | 9169 | 3130 | 8.9e-16 | 10808 | 23 | 0 |
+| 9 rays, 70 deg | 19593 | 8787 | 8.9e-16 | 0 | 407 | 0 |
+| 7 rays, 30 deg horizontal, 0 vertical | 9865 | 3188 | 8.9e-16 | 10103 | 32 | 0 |
+| 25 rays, 90 deg | 18982 | 6478 | 3.3e-16 | 0 | 1018 | 0 |
+| 9 rays, minimum 0.4 m | 5802 | 2446 | 8.9e-16 | 0 | 14198 | 0 |
+
+The remaining differences are rounding of the last digit: the original turns the rays into the world frame and projects
+there, and here the projection is in the sensor frame.
 
 ## 3. The reference implementation may now add errors
 
@@ -35,7 +48,8 @@ Without `accuracy` and `range.resolution` it returns the true projected range.
 ## 4. Random numbers
 
 The seed is the 32-bit FNV-1a hash of `<seed>/<vehicle name>/<vehicle index>/<sensor name>/accuracy`, in decimal where
-it is a number. It starts a `std::mt19937`. One Gaussian value takes two draws (Box-Muller), written out here because
+it is a number. It starts a `std::mt19937`. One Gaussian value takes two draws, `u = (draw + 0.5) / 2^32` each, and is
+`sqrt(-2 ln u1) cos(2 pi u2)` (Box-Muller), written out here because
 `std::normal_distribution` differs between C++ libraries. Without a host seed, `std::random_device` gives one.
 
 ## 5. Limits

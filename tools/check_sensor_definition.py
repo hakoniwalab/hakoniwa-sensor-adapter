@@ -3,7 +3,7 @@
 
 The schema checks each field; this tool adds the rules that span fields, as an
 adapter checks them at creation (range.min < range.max, each accuracy interval
-min < max, clip near < far, scan max_angle >= min_angle).
+min < max, clip near < far, scan max_angle >= min_angle, touch release <= press).
 
 Usage:
   python tools/check_sensor_definition.py FILE...   (exit 1 when any file fails)
@@ -14,6 +14,7 @@ As a module: problems(definition) returns the list of problems of one parsed fil
 """
 
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -36,6 +37,13 @@ def problems(definition, schema=None):
              for e in sorted(validator.iter_errors(definition), key=lambda e: list(e.absolute_path))]
     if found:
         return found
+    if definition["type"] == "touch":
+        threshold = definition["threshold"]
+        for key, value in threshold.items():
+            if isinstance(value, float) and not math.isfinite(value):
+                found.append(f"threshold/{key}: must be finite")
+        if threshold.get("release", threshold["press"]) > threshold["press"]:
+            found.append("threshold: release must not exceed press")
     rng = definition.get("range")
     if definition.get("type") not in ("force_torque", "joint") and rng is not None and not rng.get("min", 0.0) < rng["max"]:
         found.append("range: min must be below max")

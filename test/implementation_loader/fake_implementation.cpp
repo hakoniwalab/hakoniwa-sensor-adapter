@@ -3,6 +3,8 @@
 #include "hakoniwa/sensor_adapter/ray_caster_provider.hpp"
 #include "hakoniwa/sensor_adapter/sensor_adapter_implementation.hpp"
 
+#include <cstddef>
+
 namespace sa = hakoniwa::sensor_adapter;
 
 // Same names and different sizes, as libraries made from one source may have.
@@ -66,6 +68,38 @@ std::unique_ptr<sa::IJointSensorAdapter> create(const sa::JointSensorAdapterSetu
 
 }  // namespace same_name
 
+#if defined(FAKE_VERSION_ONE)
+namespace {
+
+using Current = sa::SensorAdapterImplementation;
+struct VersionOne {
+    std::uint32_t version{1};
+    const char* name{"version_one"};
+    decltype(Current::create_imu) create_imu{};
+    decltype(Current::create_mag) create_mag{};
+    decltype(Current::create_baro) create_baro{};
+    decltype(Current::create_gps) create_gps{};
+    decltype(Current::create_rangefinder) create_rangefinder{};
+    decltype(Current::create_lidar) create_lidar{};
+    decltype(Current::create_depth_camera) create_depth_camera{};
+    decltype(Current::create_rgb_camera) create_rgb_camera{};
+    decltype(Current::create_force_torque) create_force_torque{};
+    decltype(Current::create_joint) create_joint{&same_name::create};
+};
+
+// A host reading past the old table would see a non-null factory.
+struct OldStorage {
+    VersionOne table;
+    decltype(Current::create_touch) junk = [](const sa::TouchAdapterSetup&, std::string&) {
+        return std::unique_ptr<sa::ITouchSensorAdapter>{};
+    };
+};
+static_assert(offsetof(OldStorage, junk) == offsetof(Current, create_touch));
+static_assert(offsetof(VersionOne, create_joint) == offsetof(Current, create_joint));
+
+}  // namespace
+#endif
+
 #define FAKE_TEXT_(name) #name
 #define FAKE_TEXT(name) FAKE_TEXT_(name)
 #define FAKE_ENTRY(macro, name) macro(name)
@@ -80,6 +114,9 @@ FAKE_ENTRY(HAKO_SENSOR_ADAPTER_DEFINE_IMPLEMENTATION, FAKE_NAME)
 {
 #if defined(FAKE_NO_TABLE)
     return nullptr;
+#elif defined(FAKE_VERSION_ONE)
+    static const OldStorage storage{};
+    return reinterpret_cast<const Current*>(&storage.table);
 #else
     static const sa::SensorAdapterImplementation implementation = [] {
         sa::SensorAdapterImplementation value;

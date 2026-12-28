@@ -20,6 +20,7 @@ All headers are in `include/hakoniwa/sensor_adapter/`.
 | Camera frame (colour, depth and segmentation of one capture) | `camera_frame_sensor_adapter.hpp` | `ICameraFrameSensorAdapter` |
 | 6-axis force-torque sensor | `force_torque_sensor_adapter.hpp` | `IForceTorqueSensorAdapter` |
 | Joint sensors (encoder and joint torque) | `joint_sensor_adapter.hpp` | `IJointSensorAdapter` |
+| Touch sensors (travel or force) | `touch_sensor_adapter.hpp` | `ITouchSensorAdapter` |
 | Force-torque vibration of a moving arm (host model) | `force_torque_vibration.hpp` | `IForceTorqueVibration`, entry point `hako_sensor_host_model_<name>` |
 | Implementation descriptor (how a host obtains adapters from an implementation) | `sensor_adapter_implementation.hpp` | `SensorAdapterImplementation`, entry point `hako_sensor_adapter_implementation_<name>` |
 | Ray caster provider (an implementation's ray casting, offered to the host) | `ray_caster_provider.hpp` | `RayCasterProvider`, `IRayCastWorld`, entry point `hako_ray_caster_provider_<name>` |
@@ -33,22 +34,24 @@ The external sensor plugin ABI lets a host load range and image sensors as a sha
 
 ## Implementations
 
-- **Reference implementation** (in this repository, implementation name `reference`): returns the true values, nothing else. See [Reference implementation](#reference-implementation).
+- **Reference implementation** (in this repository, implementation name `reference`): returns the true values; an error appears only when the definition asks for it. See [Reference implementation](#reference-implementation).
 - **Hakoniwa Sensor PRO** (implementation name `hakoniwa`): Hakoniwa Lab's sensor error models (IMU, magnetometer, barometer, GPS, rangefinder, LiDAR, depth and RGB cameras, force-torque with the vibration model, joint), with a fast ray caster provider for MuJoCo worlds. Distributed as binaries with the tests that check them against the specification: [hakoniwa-sensor-pro](https://github.com/hakoniwalab/hakoniwa-sensor-pro). Its sources are not public.
 - **Gazebo gz-sensors adapter** (public): [hakoniwa-sensor-adapter-gazebo](https://github.com/hakoniwalab/hakoniwa-sensor-adapter-gazebo).
 - **Project AirSim core_sim adapter** (public): [hakoniwa-sensor-adapter-airsim](https://github.com/hakoniwalab/hakoniwa-sensor-adapter-airsim).
 
 ## Reference implementation
 
-`include/hakoniwa/sensor_adapter/reference/` holds an implementation that returns the true values and adds no error of any kind. It is for hosts that have no other implementation, as the ideal baseline to compare implementations against, and as an example of how an implementation meets this interface. It is not a model of a real sensor: noise, delays, scan timing and the other error models belong to the other implementations.
+`include/hakoniwa/sensor_adapter/reference/` holds an implementation that returns the true values. An error appears only when the sensor definition asks for it, and only the rangefinder has such settings (`accuracy`, `range.resolution`). It is for hosts that have no other implementation, as the ideal baseline to compare implementations against, and as an example of how an implementation meets this interface. It is not a model of a real sensor: noise, delays, scan timing and the other error models belong to the other implementations.
 
 | Sensor | Returns | Refuses (names the key) |
 |---|---|---|
+| Rangefinder (single ray or cone, for example ultrasonic) | The nearest hit of the rays of the cone, projected on the sensor axis; with `accuracy` and `range.resolution`, noise and rounding ([design](docs/design/reference-rangefinder.md)) | Nothing: the whole definition of the [specification](docs/spec/rangefinder.md) is supported |
 | LiDAR | The true distance of each ray of an instant scan (`scan_mode: "instant"`), points with ring and object id; +inf when nothing is hit, -inf nearer than the minimum (REP 117) | `scan_mode` other than `instant` (including the default, rotating), `accuracy`, `range.resolution`, `no_return: "limit"` |
 | Force-torque | The true wrench | `range` and every error stage (`overload`, `delay`, `lowpass_cutoff_hz`, `nonlinearity`, `scale_error`, `crosstalk`, `bias`, `drift_per_hour`, `noise`, `resolution`, `tare_window`); `tare()` returns false |
 | Joint (encoder, joint torque) | The true position and velocity, and the joint torque as the effort (the transmitted torque, or the actuator torque when the host has none) | `delay`, `encoder`, `velocity`, `torque` |
+| Touch | Pressed state from the travel or force thresholds, and the measured force when `measure` is `force` | Nothing: the whole definition of the [specification](docs/spec/touch.md) is supported |
 
-Values are sampled at `update_rate` and held in between, as for every implementation. The capability tables declare every error model false. The LiDAR measures the world only through the host's `IRayCaster`.
+Values are sampled at `update_rate` and held in between, as for every implementation. The capability tables declare every error model false, except those the definition of a rangefinder asks for. The LiDAR and the rangefinder measure the world only through the host's `IRayCaster`.
 
 It depends on this library and nlohmann/json (header-only). A host compiles `src/reference/reference_implementation.cpp` (or links the CMake target `hakoniwa_sensor_adapter_reference`, built when nlohmann/json is found as a package or given with `HAKONIWA_SENSOR_ADAPTER_NLOHMANN_JSON_INCLUDE_DIR`) and registers it by name: `HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(reference)()`.
 
@@ -85,7 +88,7 @@ Measured on macOS (arm64). The Gazebo and Project AirSim columns can be reproduc
 |---|---|
 | [docs/design](docs/design) | Interface design for each sensor family and surveys of other simulators and real devices |
 | [docs/spec](docs/spec/README.md) | Sensor behaviour specification |
-| [schemas](schemas/sensor-definition.schema.json) | JSON Schema of the sensor definition files (rangefinder, LiDAR, cameras, force-torque, joint); check files with `tools/check_sensor_definition.py` |
+| [schemas](schemas/sensor-definition.schema.json) | JSON Schema of the sensor definition files (rangefinder, LiDAR, cameras, force-torque, joint, touch). Check files with `tools/check_sensor_definition.py` |
 | [docs/evaluation](docs/evaluation/README.md) | Comparison results |
 
 ## Build and contract tests
