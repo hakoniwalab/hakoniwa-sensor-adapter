@@ -88,7 +88,7 @@ Measured on macOS (arm64). The Gazebo and Project AirSim columns can be reproduc
 |---|---|
 | [docs/design](docs/design) | Interface design for each sensor family and surveys of other simulators and real devices |
 | [docs/spec](docs/spec/README.md) | Sensor behaviour specification |
-| [schemas](schemas/sensor-definition.schema.json) | JSON Schema of the sensor definition files (rangefinder, LiDAR, cameras, force-torque, joint, touch). Check files with `tools/check_sensor_definition.py` |
+| [schemas](schemas/) | JSON Schemas for [sensor definitions](schemas/sensor-definition.schema.json) and [implementation libraries](schemas/implementation-libraries.schema.json). Check sensor definitions with `tools/check_sensor_definition.py` |
 | [definitions/lego-ev3](definitions/lego-ev3/README.md) | Definition files of real sensors, with the source of every number: LEGO MINDSTORMS EV3 |
 | [docs/evaluation](docs/evaluation/README.md) | Comparison results |
 

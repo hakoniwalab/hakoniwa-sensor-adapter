@@ -9,6 +9,7 @@
 // An implementation linked into the host is found by the same call after add_linked().
 #include <map>
 #include <string>
+#include <vector>
 
 #include "hakoniwa/sensor_adapter/force_torque_vibration.hpp"
 #include "hakoniwa/sensor_adapter/ray_caster_provider.hpp"
@@ -44,6 +45,10 @@ public:
     /// The implementation of that name, opened now if needed. nullptr and error on failure.
     /// It never returns another implementation instead: report the error and do not start.
     const LoadedImplementation* find(const std::string& name, std::string& error);
+
+    /// Finds every registered implementation and replaces out with copies in name order.
+    /// On failure returns false with the error from find() and leaves out unchanged.
+    bool load_all(std::vector<LoadedImplementation>& out, std::string& error);
 
 private:
     struct Entry {

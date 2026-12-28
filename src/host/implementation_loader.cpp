@@ -4,6 +4,8 @@
 #include <cstring>
 #include <filesystem>
 #include <fstream>
+#include <optional>
+#include <set>
 #include <type_traits>
 
 #include <nlohmann/json.hpp>
@@ -218,9 +220,31 @@ bool ImplementationLoader::add_config(const std::string& config_path, std::strin
         error = "cannot open " + config_path;
         return false;
     }
-    const auto config = nlohmann::json::parse(in, nullptr, false);
+    // The parser keeps only the last value for a repeated key.
+    std::set<std::string> names;
+    std::optional<std::string> duplicate;
+    bool implementations = false;
+    const auto check_keys = [&](int depth, nlohmann::json::parse_event_t event, const nlohmann::json& key) {
+        if (event == nlohmann::json::parse_event_t::key) {
+            if (depth == 1) {
+                implementations = key == "implementations";
+                names.clear();
+            } else if (depth == 2 && implementations && !duplicate) {
+                const auto& name = key.get_ref<const std::string&>();
+                if (!names.insert(name).second) {
+                    duplicate = name;
+                }
+            }
+        }
+        return true;
+    };
+    const auto config = nlohmann::json::parse(in, check_keys, false);
     if (!config.is_object()) {
         error = config_path + " is not a JSON object";
+        return false;
+    }
+    if (duplicate) {
+        error = config_path + ": implementation " + *duplicate + " is registered twice";
         return false;
     }
     const auto found = config.find("implementations");
@@ -276,6 +300,21 @@ const LoadedImplementation* ImplementationLoader::find(const std::string& name, 
         entry.loaded = true;
     }
     return &entry.implementation;
+}
+
+bool ImplementationLoader::load_all(std::vector<LoadedImplementation>& out, std::string& error)
+{
+    std::vector<LoadedImplementation> loaded;
+    loaded.reserve(entries_.size());
+    for (const auto& entry : entries_) {
+        const auto* implementation = find(entry.first, error);
+        if (implementation == nullptr) {
+            return false;
+        }
+        loaded.push_back(*implementation);
+    }
+    out.swap(loaded);
+    return true;
 }
 
 }  // namespace hakoniwa::sensor_adapter::host

@@ -1,6 +1,6 @@
 # Implementation loader
 
-How a host finds an implementation by name, and opens it when it is a shared library.
+How a host finds one implementation by name or loads all registered implementations.
 Interface: [`host/implementation_loader.hpp`](../../include/hakoniwa/sensor_adapter/host/implementation_loader.hpp)
 (CMake target `hakoniwa_sensor_adapter_loader`, built when nlohmann/json is available).
 
@@ -8,7 +8,7 @@ IDs: `IML-*`.
 
 ## 1. For hosts
 
-The host's configuration maps implementation names to shared libraries. Each sensor then names its implementation, so one vehicle can mix them. How a host describes its sensors is its own matter; the loader reads `implementations` only.
+The host's configuration maps implementation names to shared libraries. Each sensor then names its implementation, so one vehicle can mix them. The [implementation libraries schema](../../schemas/implementation-libraries.schema.json) describes the part the loader reads.
 
 ```json
 {
@@ -18,6 +18,8 @@ The host's configuration maps implementation names to shared libraries. Each sen
   }
 }
 ```
+
+Use `find` when the host needs only the implementations named by its sensors (IML-050).
 
 ```cpp
 hakoniwa::sensor_adapter::host::ImplementationLoader loader;
@@ -29,16 +31,25 @@ if (implementation->adapters->create_imu == nullptr) { /* it has no IMU */ }
 auto imu = implementation->adapters->create_imu(setup, error);
 ```
 
+Use `load_all` when the host hands every registered implementation to a runtime. After registration, one call gives the host the descriptors in name order.
+
+```cpp
+std::vector<hakoniwa::sensor_adapter::host::LoadedImplementation> implementations;
+if (!loader.load_all(implementations, error)) { /* report error */ }
+```
+
 | ID | Requirement |
 |---|---|
 | IML-010 | `find(name)` returns what the implementation offers: its table of sensors (`SensorAdapterImplementation`), and its ray caster and host model, which are `nullptr` when it has none |
-| IML-020 | `add_config` reads the object `implementations` of a JSON file: names and library paths. A relative path is relative to that file. Other keys are ignored, and a file without `implementations` registers nothing |
+| IML-020 | `add_config` reads a JSON object. The optional top-level key `implementations` holds an object. Each key in it is a name starting with an ASCII letter or underscore, followed by zero or more ASCII letters, digits or underscores. Each value is a nonempty string giving the shared library path. An absolute path stands on its own. A relative path starts in the directory of the configuration file. The loader ignores all other top-level keys and their values. An absent or empty `implementations` registers nothing |
+| IML-025 | `add_config` rejects a repeated name directly inside the top-level `implementations` object as a duplicate registration (IML-030). The loader checks the JSON text for repeats before registering any names. Malformed JSON and a non-object root both give the error `<file> is not a JSON object` |
 | IML-030 | `add_linked` registers an implementation linked into the host. `find` treats both kinds alike. A name registered twice is an error |
 | IML-040 | The loader refuses an implementation if it cannot open the file, a required entry point is missing (IML-100), the compiler settings differ (IML-110), an entry point returns `nullptr`, or a descriptor has an unsupported version or a different name. The error gives the implementation name, the file for a shared library and the reason. For a version mismatch it gives the version found and the versions the host supports (IML-130) |
 | IML-045 | The loader never puts another implementation in the place of the one asked for. When `find` cannot give it, it returns `nullptr` and an error, also when other implementations are registered |
-| IML-050 | A library is opened when `find` first asks for it. A registered library that no sensor uses need not exist |
+| IML-050 | `find` opens a library on first use. When the host uses only `find`, a registered library that no sensor uses need not exist |
+| IML-055 | `load_all(out, error)` calls `find` for every registered name in ascending name order, including linked and already loaded implementations. On success it returns `true` and replaces `out` with copies of the `LoadedImplementation` values in that order. An empty loader gives an empty vector. On the first failure it returns `false` with the error from `find` and leaves `out` unchanged |
 | IML-060 | Libraries are opened so that their names do not join those of the program (`RTLD_LOCAL`). This alone does not keep two libraries apart: see IML-120 |
-| IML-070 | An accepted library stays open until the process ends, so adapters may outlive the loader |
+| IML-070 | An accepted library stays open until the process ends, so adapters and the descriptors in the copies from `load_all` may outlive the loader. The host keeps the descriptors of linked implementations alive for as long as it uses them |
 | IML-080 | The loader is for start-up, from one thread. It takes no part in the steps: the host calls the adapter directly |
 
 What happens when an implementation is not there:
@@ -49,7 +60,7 @@ What happens when an implementation is not there:
 | The library file is not there, or cannot be opened | loader | `find` fails; the error gives the file and the system's reason |
 | The library was built with other compiler settings, or its table has an unsupported version or a different name | loader | `find` fails; the error gives both sides |
 | The implementation has no such sensor, for example no LiDAR | host | the creation function is `nullptr` |
-| A registered library is not there, and no sensor names it | nobody | nothing: it is not opened (IML-050) |
+| A registered library is missing and no sensor names it | loader on `load_all` | `load_all` fails. A host using only `find` for its sensors skips that library (IML-050) |
 
 | ID | Requirement |
 |---|---|
@@ -80,3 +91,7 @@ The comparison of IML-110 covers the C++ standard library and its settings. It d
 ## 3. Tests
 
 `test/implementation_loader_test.cpp` opens fake implementations, and one library for each kind of refusal. The test program and two of the libraries have a class of the same name with different sizes. `test/implementation_loader/check_exports.cmake` checks IML-120.
+
+The test loads a linked implementation and two libraries, one already open, and calls their factories in name order after destroying the loader. It checks that an empty loader clears the output and a missing library gives the same error as `find` while preserving the output. It also checks repeated names in the JSON, a name shared with a linked implementation, repeated keys in host settings and malformed JSON.
+
+`test/implementation_libraries_schema_test.py` checks the valid and invalid files under `schemas/examples/implementation-libraries` against the schema.

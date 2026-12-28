@@ -195,7 +195,7 @@ if(HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS)
         message(STATUS "nlohmann/json not found: the reference implementation and its tests are skipped")
     endif()
 
-    # Sensor definition schema: examples and docs/spec examples (needs Python with jsonschema).
+    # Schema examples and sensor definitions in docs/spec (needs Python with jsonschema).
     find_package(Python3 COMPONENTS Interpreter)
     if(Python3_Interpreter_FOUND)
         execute_process(COMMAND ${Python3_EXECUTABLE} -c "import jsonschema"
@@ -203,8 +203,10 @@ if(HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS)
         if(_hako_jsonschema_missing EQUAL 0)
             add_test(NAME sensor_definition_schema
                 COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/tools/check_sensor_definition.py --self-test)
+            add_test(NAME implementation_libraries_schema
+                COMMAND ${Python3_EXECUTABLE} ${CMAKE_CURRENT_SOURCE_DIR}/test/implementation_libraries_schema_test.py)
         else()
-            message(STATUS "jsonschema not found: the sensor definition schema test is skipped")
+            message(STATUS "jsonschema not found: the schema tests are skipped")
         endif()
     endif()
 endif()

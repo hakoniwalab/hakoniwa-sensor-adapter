@@ -6,6 +6,7 @@
 #include <filesystem>
 #include <fstream>
 #include <string>
+#include <vector>
 
 namespace sa = hakoniwa::sensor_adapter;
 using sa::host::ImplementationLoader;
@@ -89,6 +90,44 @@ void two_libraries()
     check(second != nullptr && answer(*second) == 2.0, "opened again");
 }
 
+// IML-055, IML-070: the copies work after the loader is gone.
+void load_all()
+{
+    std::string error;
+    std::vector<LoadedImplementation> all;
+    {
+        ImplementationLoader loader;
+        const auto config = write("loader_all.json", "{\"implementations\": {\"second\": \"" +
+                                  library("second") + "\", \"first\": \"" + library("first") + "\"}}");
+        check(loader.add_linked({HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(in_program)(), nullptr, nullptr}, error),
+              "in_program " + error);
+        check(loader.add_config(config, error), "config " + error);
+        const auto* first = loader.find("first", error);
+        check(first != nullptr, "first " + error);
+        check(loader.load_all(all, error), "load all " + error);
+        check(all.size() == 3, "all three implementations");
+        if (first == nullptr || all.size() != 3) {
+            return;
+        }
+        check(all[0].adapters == first->adapters, "already loaded first");
+    }
+    check(answer(all[0]) == 1.0 && answer(all[1]) == 3.0 && answer(all[2]) == 2.0, "all in name order");
+    check(all[2].ray_caster != nullptr && all[2].host_model != nullptr, "second has all three descriptors");
+
+    ImplementationLoader loader;
+    check(loader.add_linked(all[1], error), "linked again");
+    check(loader.add_library("missing", std::string(LOADER_TEST_DIR) + "/no_such_library", error), "missing");
+    std::string expected;
+    refused(loader.find("missing", expected) != nullptr, expected, "cannot open");
+    refused(loader.load_all(all, error), error, "cannot open");
+    check(error == expected, "same error as find");
+    check(all.size() == 3 && answer(all[0]) == 1.0 && answer(all[1]) == 3.0 && answer(all[2]) == 2.0,
+          "failure leaves all unchanged");
+
+    ImplementationLoader empty;
+    check(empty.load_all(all, error) && all.empty(), "empty loader clears the output");
+}
+
 // IML-130: an old table ends at the joint factory.
 void version_one()
 {
@@ -147,7 +186,7 @@ void wrong_libraries()
     refused(loader.find("unknown", error) != nullptr, error, "registered: bad_abi, bad_name");
 }
 
-// IML-020: the configuration file.
+// IML-020, IML-025: the configuration file.
 void wrong_configs()
 {
     ImplementationLoader loader;
@@ -160,6 +199,17 @@ void wrong_configs()
     refused(loader.add_config(write("loader_d.json", "{\"implementations\": {\"a-b\": \"x\"}}"), error), error,
             "not a valid implementation name");
     check(loader.add_config(write("loader_e.json", "{\"sensors\": []}"), error), "no implementations is fine");
+    const auto duplicate = write("loader_duplicate.json", R"({"implementations":{"first":"a","first":"b"}})");
+    refused(loader.add_config(duplicate, error), error, "implementation first is registered twice");
+    check(loader.add_linked({HAKO_SENSOR_ADAPTER_IMPLEMENTATION_ENTRY(in_program)(), nullptr, nullptr}, error),
+          "in_program " + error);
+    const auto linked = write("loader_linked.json", R"({"implementations":{"in_program":"a"}})");
+    refused(loader.add_config(linked, error), error, "implementation in_program is registered twice");
+    const auto broken = write("loader_broken.json", R"({"implementations":{"first":"a","first":"b"})");
+    refused(loader.add_config(broken, error), error, "not a JSON object");
+    const auto other = write("loader_other.json", R"({"host":{"implementations":{"first":1,"first":2}},)"
+                                                 R"("implementations":{"first":"a"},"other":{"first":1,"first":2}})");
+    check(loader.add_config(other, error), "only direct implementation names count");
 }
 
 }  // namespace
@@ -167,6 +217,7 @@ void wrong_configs()
 int main()
 {
     two_libraries();
+    load_all();
     version_one();
     linked();
     wrong_libraries();
