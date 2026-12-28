@@ -33,7 +33,8 @@ A host finds the implementation by its name with the [implementation loader](../
 Settings of the calculation, not of the device:
 
 - color.json: 10 x 10 pixels. `clip.near` 1 mm, because the sensor is only some millimetres above the floor; `clip.far` 0.1 m.
-  Drawing 1000 images a second is slow. A program that reads the sensor every 10 ms loses little with `update_rate` 100.
+  Drawing 1000 images a second is slow. Copy the file for the robot with `update_rate` 100, or 50 where the CPU draws
+  (Linux without a graphics card), when the program reads the sensor no more often than that.
 - ultrasonic.json: `cone.rays` 225 is 15 directions, 6.4 deg apart. `cone.vertical` 0 keeps the rays level. With 90 deg
   upright too, a ray would hit the floor in front of a low sensor, from where a real echo mostly does not come back.
 - gyro.json: all errors 0.
