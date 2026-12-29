@@ -126,8 +126,20 @@ bool check_implementation(const LoadedImplementation& implementation, const std:
             return false;
         }
     }
-    return implementation.host_model == nullptr ||
-           check_descriptor("the host model", implementation.host_model, kHostModelImplementationVersion, name, error);
+    if (implementation.host_model != nullptr &&
+        !check_descriptor("the host model", implementation.host_model, kHostModelImplementationVersion, name, error)) {
+        return false;
+    }
+    if (implementation.state != nullptr) {
+        if (!check_descriptor("the state provider", implementation.state, kSensorStateProviderVersion, name, error)) {
+            return false;
+        }
+        if (implementation.state->find == nullptr) {
+            error = "the state provider has no find";
+            return false;
+        }
+    }
+    return true;
 }
 
 // Takes the descriptor of an entry point. An entry point the library lacks leaves it nullptr;
@@ -171,6 +183,7 @@ bool read_library(const Library& library, const std::string& name, LoadedImpleme
     return take(library, table, out.adapters, error) &&
            take(library, "hako_ray_caster_provider_" + name, out.ray_caster, error) &&
            take(library, "hako_sensor_host_model_" + name, out.host_model, error) &&
+           take(library, "hako_sensor_state_provider_" + name, out.state, error) &&
            check_implementation(out, name, error);
 }
 

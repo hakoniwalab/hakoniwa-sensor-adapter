@@ -13,6 +13,7 @@
 
 #include "hakoniwa/sensor_adapter/force_torque_vibration.hpp"
 #include "hakoniwa/sensor_adapter/ray_caster_provider.hpp"
+#include "hakoniwa/sensor_adapter/sensor_state.hpp"
 #include "hakoniwa/sensor_adapter/sensor_adapter_implementation.hpp"
 
 namespace hakoniwa::sensor_adapter::host {
@@ -22,6 +23,7 @@ struct LoadedImplementation {
     const SensorAdapterImplementation* adapters{nullptr};
     const RayCasterProvider* ray_caster{nullptr};
     const HostModelImplementation* host_model{nullptr};
+    const SensorStateProvider* state{nullptr};
 };
 
 /**

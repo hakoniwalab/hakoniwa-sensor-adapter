@@ -13,7 +13,7 @@
 
 namespace hakoniwa::sensor_adapter::reference {
 
-class ReferenceTouchAdapter final : public ITouchSensorAdapter {
+class ReferenceTouchAdapter final : public ITouchSensorAdapter, public ISensorState {
 public:
     static std::unique_ptr<ITouchSensorAdapter> create(const TouchAdapterSetup& setup, std::string& error)
     {
@@ -50,6 +50,19 @@ public:
         out.updated = sample_now;
         ++step_index_;
         return true;
+    }
+
+    SensorStateInfo info() const override { return {"reference/touch", 1, false, release_ < press_}; }
+
+    void state(IStateIo& io) override
+    {
+        detail::sample_clock(io, step_index_, held_.sample_time_ns, physics_step_ns_, period_);
+        state::value(io, "pressed", held_.pressed, 1);
+        state::value(io, "force", held_.force);
+        state::value(io, "has_force", held_.has_force, measure_force_ ? 1 : 0);
+        state::value(io, "flags", held_.flags, 0);
+        state::value(io, "true_travel", true_travel_);
+        state::value(io, "true_force", true_force_);
     }
 
     TouchAdapterCapabilities capabilities() const override

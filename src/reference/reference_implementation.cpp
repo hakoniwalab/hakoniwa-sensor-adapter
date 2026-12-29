@@ -5,3 +5,5 @@ HAKO_SENSOR_ADAPTER_DEFINE_IMPLEMENTATION(reference)
 {
     return &::hakoniwa::sensor_adapter::reference::implementation();
 }
+
+HAKO_SENSOR_STATE_PROVIDER_DEFINE(reference)

@@ -24,7 +24,7 @@
 
 namespace hakoniwa::sensor_adapter::reference {
 
-class ReferenceJointAdapter final : public IJointSensorAdapter {
+class ReferenceJointAdapter final : public IJointSensorAdapter, public ISensorState {
 public:
     /// Creates the adapter from setup.config_path. Returns nullptr and sets error on failure.
     static std::unique_ptr<IJointSensorAdapter> create(const JointSensorAdapterSetup& setup, std::string& error)
@@ -58,6 +58,21 @@ public:
         out.updated = sample_now;
         ++step_index_;
         return true;
+    }
+
+    SensorStateInfo info() const override { return {"reference/joint"}; }
+
+    void state(IStateIo& io) override
+    {
+        detail::sample_clock(io, step_index_, held_.sample_time_ns, physics_step_ns_, period_);
+        state::value(io, "position", held_.position);
+        state::value(io, "velocity", held_.velocity);
+        state::value(io, "effort", held_.effort);
+        state::value(io, "has_effort", held_.has_effort, 1);
+        if (state::value(io, "encoder_count", held_.encoder_count) != 0) {
+            io.refuse("encoder_count must be zero without an encoder");
+        }
+        state::value(io, "flags", held_.flags, 0);
     }
 
     JointSensorAdapterCapabilities capabilities() const override

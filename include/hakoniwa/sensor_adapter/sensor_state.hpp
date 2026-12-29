@@ -76,7 +76,9 @@ public:
     /// history. Also the seed of which the generators are, see loaded().
     virtual void state(IStateIo& io) = 0;
 
-    /// What people may read and change: first the value "seed", then the present drift.
+    /// What people may read and change: first the value "seed", then the present drift. The seed is
+    /// that of the host's setup, of which a sensor makes the seeds of its generators together with its
+    /// name. So the same seed can be given to all sensors.
     virtual void noise(IStateIo& io) { (void)io; }
 
     /// All values are in. If the seed of noise() is not that of state(), the generators start anew
@@ -186,8 +188,31 @@ inline void check_random_library(IStateIo& io)
     }
 }
 
-/// A generator or a distribution of <random> with its present state, put back at once.
-/// A distribution has the second number of a pair, if it was not used yet.
+template <class Random, class = void>
+struct is_engine : std::false_type {};
+template <class Random>
+struct is_engine<Random, std::void_t<decltype(Random::state_size)>> : std::true_type {};
+
+/// Some libraries take the place in an engine's words from the text without looking at its range.
+template <class Engine>
+bool valid_engine(const std::string& content)
+{
+    std::istringstream in(content);
+    in.imbue(std::locale::classic());
+    std::uint64_t word = 0;
+    for (std::size_t i = 0; i < Engine::state_size; ++i) {
+        in >> word;
+    }
+    if (in && !in.eof()) {
+        std::uint64_t place = 0;
+        in >> place;
+        return in && place <= Engine::state_size;
+    }
+    return !in.fail();
+}
+
+/// An engine with words of state, or a distribution, of <random> with its present state, put back at
+/// once. A distribution has the second number of a pair, if it was not used yet.
 template <class Random>
 void random(IStateIo& io, const char* name, Random& field)
 {
@@ -199,12 +224,17 @@ void random(IStateIo& io, const char* name, Random& field)
     if (io.mode() != StateMode::check && io.mode() != StateMode::load) {
         return;
     }
+    Random read = field;
     std::istringstream in(content);
     in.imbue(std::locale::classic());
-    Random read;
-    in >> read;
-    if (in.fail()) {
-        io.refuse(std::string("the random numbers of ") + name + " cannot be read");
+    bool valid = true;
+    if constexpr (is_engine<Random>::value) {
+        valid = valid_engine<Random>(content) && (in >> read);
+    } else {
+        valid = (in >> read) && read.param() == field.param();
+    }
+    if (!valid || in.peek() != std::char_traits<char>::eof()) {
+        io.refuse(std::string("the random numbers of ") + name + " cannot be used");
     } else if (io.mode() == StateMode::load) {
         field = read;
     }

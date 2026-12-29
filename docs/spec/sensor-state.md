@@ -16,6 +16,8 @@ switch with two thresholds. All of it goes through the interface in
 - `state()` has every value that a later `step()` or `log_values()` can depend on, except those in `noise()`.
   Settings, and what the constructor makes from them, are not saved.
 - `noise()` has the value `seed` and then the present drift, if there is one. People can read and change them.
+  The seed is `random_seed` of the setup, not a number made from it and the name of the sensor. So one seed for all
+  sensors still gives each its own noise.
 - A generator is saved with its present state and put back at once. Nothing is drawn again. The numbers that a sensor
   draws are the same as without this interface.
 - `check` changes nothing. `load` only assigns.

@@ -22,7 +22,7 @@
 
 namespace hakoniwa::sensor_adapter::reference {
 
-class ReferenceForceTorqueAdapter final : public IForceTorqueSensorAdapter {
+class ReferenceForceTorqueAdapter final : public IForceTorqueSensorAdapter, public ISensorState {
 public:
     /// Creates the adapter from setup.config_path. Returns nullptr and sets error on failure.
     static std::unique_ptr<IForceTorqueSensorAdapter> create(const ForceTorqueAdapterSetup& setup,
@@ -53,6 +53,21 @@ public:
         out.updated = sample_now;
         ++step_index_;
         return true;
+    }
+
+    SensorStateInfo info() const override { return {"reference/force_torque"}; }
+
+    void state(IStateIo& io) override
+    {
+        detail::sample_clock(io, step_index_, held_.sample_time_ns, physics_step_ns_, period_);
+        auto& wrench = held_.wrench;
+        state::value(io, "fx", wrench.force.x);
+        state::value(io, "fy", wrench.force.y);
+        state::value(io, "fz", wrench.force.z);
+        state::value(io, "tx", wrench.torque.x);
+        state::value(io, "ty", wrench.torque.y);
+        state::value(io, "tz", wrench.torque.z);
+        state::value(io, "flags", held_.flags, 0);
     }
 
     bool tare(std::string& error) override

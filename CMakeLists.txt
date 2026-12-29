@@ -180,6 +180,18 @@ if(HAKONIWA_SENSOR_ADAPTER_BUILD_TESTS)
     endif()
 
     if(TARGET hakoniwa_sensor_adapter_reference)
+        hakoniwa_sensor_adapter_add_implementation_library(loader_reference
+            NAME reference LIBRARIES hakoniwa_sensor_adapter_reference SENSOR_STATE)
+        add_executable(sensor_state_contract_test test/sensor_state_contract.cpp)
+        target_link_libraries(sensor_state_contract_test PRIVATE
+            hakoniwa_sensor_adapter_reference hakoniwa_sensor_adapter_loader)
+        target_compile_definitions(sensor_state_contract_test PRIVATE
+            STATE_TEST_DIR="${CMAKE_CURRENT_BINARY_DIR}"
+            STATE_REFERENCE_LIBRARY="$<TARGET_FILE:loader_reference>"
+            STATE_FIRST_LIBRARY="$<TARGET_FILE:loader_first>")
+        add_dependencies(sensor_state_contract_test loader_reference loader_first)
+        add_test(NAME sensor_state_contract COMMAND sensor_state_contract_test)
+
         add_executable(reference_implementation_test test/reference_implementation_test.cpp)
         target_link_libraries(reference_implementation_test PRIVATE hakoniwa_sensor_adapter_reference)
         target_compile_definitions(reference_implementation_test

@@ -13,6 +13,7 @@
 //
 // It measures the world only through the host's IRayCaster.
 
+#include <algorithm>
 #include <cmath>
 #include <cstdint>
 #include <limits>
@@ -25,7 +26,7 @@
 
 namespace hakoniwa::sensor_adapter::reference {
 
-class ReferenceLidarAdapter final : public ILidarSensorAdapter {
+class ReferenceLidarAdapter final : public ILidarSensorAdapter, public ISensorState {
 public:
     /// Creates the adapter from setup.config_path. Returns nullptr and sets error on failure.
     static std::unique_ptr<ILidarSensorAdapter> create(const LidarAdapterSetup& setup, std::string& error)
@@ -57,6 +58,45 @@ public:
         out.point_count = static_cast<std::uint32_t>(points_.size());
         ++step_index_;
         return true;
+    }
+
+    SensorStateInfo info() const override { return {"reference/lidar"}; }
+
+    void state(IStateIo& io) override
+    {
+        const auto time = detail::sample_clock(io, step_index_, scan_.sample_time_ns, physics_step_ns_, period_);
+        auto& pose = scan_.pose_at_end;
+        if (state::value(io, "pose_time_ns", pose.sim_time_ns, time) != time) {
+            io.refuse("pose_time_ns does not match sample_time_ns");
+        }
+        state::value(io, "position_x", pose.position_world.x);
+        state::value(io, "position_y", pose.position_world.y);
+        state::value(io, "position_z", pose.position_world.z);
+        auto& q = pose.orientation_world_to_sensor;
+        state::value(io, "orientation_w", q.w);
+        state::value(io, "orientation_x", q.x);
+        state::value(io, "orientation_y", q.y);
+        state::value(io, "orientation_z", q.z);
+        state::value(io, "flags", scan_.flags, 0);
+
+        io.bytes("ranges", ranges_.data(), rays_.size() * sizeof(float));
+        io.bytes("intensities", intensities_.data(), rays_.size() * sizeof(float));
+        std::uint64_t size = points_.size();
+        const auto count = state::value(io, "point_count", size, std::min<std::size_t>(rays_.size(), UINT32_MAX));
+        if (io.mode() == StateMode::load) {
+            points_.resize(count);
+        }
+        LidarPoint unused;
+        for (std::size_t i = 0; i < count; ++i) {
+            auto& point = io.mode() == StateMode::check ? unused : points_[i];
+            state::value(io, "x", point.x);
+            state::value(io, "y", point.y);
+            state::value(io, "z", point.z);
+            state::value(io, "intensity", point.intensity);
+            state::value(io, "ring", point.ring, vertical_.samples - 1);
+            state::value(io, "time_offset", point.time_offset);
+            state::value(io, "object_id", point.object_id);
+        }
     }
 
     LidarAdapterCapabilities capabilities() const override
