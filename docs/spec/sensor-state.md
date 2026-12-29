@@ -1,5 +1,8 @@
 # Saving and restoring a sensor
 
+**Used only by the EV3 on Athrill for now, through the Hakoniwa Robot Runtime. The form of the values can change**
+without a way to read older ones.
+
 A host can save a running simulation and go on from it later, in another process. The sensors then go on with the
 same measurements, bit for bit, also with noise.
 
@@ -7,6 +10,11 @@ A measurement follows from the truth, the time and the noise. Most sensors keep 
 the last reading and the noise. Some keep earlier truths: a delay, a filter, play in a gear, a scan in progress, a
 switch with two thresholds. All of it goes through the interface in
 [`sensor_state.hpp`](../../include/hakoniwa/sensor_adapter/sensor_state.hpp).
+
+A user of a simulation saves and restores the whole of it, not a sensor. The commands are in
+[Snapshots](https://github.com/toppers/athrill/blob/master/docs/snapshot.md) of Athrill.
+
+The implementations `reference` and `airsim` have this interface for all of their sensors.
 
 ## For an implementation
 

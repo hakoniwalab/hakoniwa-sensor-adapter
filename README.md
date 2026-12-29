@@ -30,6 +30,8 @@ Each implementation publishes one `SensorAdapterImplementation`: its name and on
 
 A host can also open implementations as shared libraries, chosen by name in its configuration: see [Implementation loader](docs/spec/implementation-loader.md) (`host/implementation_loader.hpp`).
 
+A host can save a sensor with its noise and go on from it later, in another process (EV3 on Athrill only, for now): see [Saving and restoring a sensor](docs/spec/sensor-state.md).
+
 The external sensor plugin ABI lets a host load range and image sensors as a shared library. Only C types cross the boundary, so the host and the plugin may be built with different compilers, C runtimes or build configurations.
 
 ## Implementations
