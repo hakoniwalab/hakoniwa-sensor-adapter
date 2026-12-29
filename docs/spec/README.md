@@ -34,6 +34,7 @@ The design rationale is in the design documents:
 | Ray caster provider (implementation side, optional) | [ray-caster-provider.md](ray-caster-provider.md) | `RCP-*` |
 | Joint sensor (encoder and joint torque) | [joint.md](joint.md) | `JNT-ADP-*` |
 | Touch sensor (travel or force) | [touch.md](touch.md) | `TCH-ADP-*` |
+| Saving and restoring a sensor (optional) | [sensor-state.md](sensor-state.md) | `SST-*` |
 | Common rules for drone sensors | [drone-common.md](drone-common.md) | `SEN-COM-*` |
 | Gyroscope | [gyro.md](gyro.md) | `SEN-GYR-*` |
 | Accelerometer | [accelerometer.md](accelerometer.md) | `SEN-ACC-*` |
