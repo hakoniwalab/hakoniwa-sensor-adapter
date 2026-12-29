@@ -65,6 +65,29 @@ public:
 
     SensorStateInfo info() const override { return {"reference/rangefinder", 1, capabilities_.noise}; }
 
+    void settings(ISettings& out) const override
+    {
+        state::setting(out, "physics_step_ns", physics_step_ns_);
+        state::setting(out, "period_ns", period_ * physics_step_ns_);
+        state::setting(out, "radiation_type", sample_.radiation_type);
+        state::setting(out, "no_return.limit", limit_);
+        state::setting(out, "range.min", sample_.min_range);
+        state::setting(out, "range.max", sample_.max_range);
+        state::setting(out, "range.resolution", resolution_);
+        state::setting(out, "cone.horizontal", horizontal_);
+        state::setting(out, "cone.vertical", vertical_);
+        state::setting(out, "cone.rays", rays_.size());
+        out.count("accuracy", bands_.size());
+        for (std::size_t i = 0; i < bands_.size(); ++i) {
+            const auto prefix = "accuracy." + std::to_string(i);
+            const auto& band = bands_[i];
+            state::setting(out, (prefix + ".range.min").c_str(), band.min);
+            state::setting(out, (prefix + ".range.max").c_str(), band.max);
+            state::setting(out, (prefix + ".percent").c_str(), band.percent);
+            state::setting(out, (prefix + ".value").c_str(), band.value);
+        }
+    }
+
     void state(IStateIo& io) override
     {
         detail::sample_clock(io, step_index_, sample_.sample_time_ns, physics_step_ns_, period_);
@@ -242,6 +265,8 @@ private:
             }
             count = n.get<std::size_t>();
         }
+        horizontal_ = h;
+        vertical_ = v;
         sample_.field_of_view = count == 1 ? 0.0 : std::max(h, v);
         rays_.resize(count);
         hits_.resize(count);
@@ -354,6 +379,8 @@ private:
     std::uint64_t step_index_{0};
     std::vector<Ray> rays_;
     std::vector<RayHit> hits_;
+    double horizontal_{0};
+    double vertical_{0};
     double cast_length_{0};
     bool limit_{false};
     double resolution_{0};

@@ -7,6 +7,7 @@
 #include <cstddef>
 #include <cstdint>
 #include <locale>
+#include <optional>
 #include <random>
 #include <sstream>
 #include <string>
@@ -50,6 +51,17 @@ public:
     virtual void refuse(const std::string& reason) = 0;
 };
 
+/// Takes the settings of a sensor. The host implements it. Names are unique within the sensor.
+class ISettings {
+public:
+    virtual ~ISettings() = default;
+    virtual void integer(const char* name, std::int64_t value) = 0;
+    virtual void real(const char* name, double value) = 0;
+    virtual void text(const char* name, const std::string& value) = 0;
+    /// List length before its members, e.g. "harmonics" then "harmonics.0.order".
+    virtual void count(const char* name, std::size_t value) = 0;
+};
+
 /// What a sensor keeps under its present configuration.
 struct SensorStateInfo {
     const char* type{nullptr};  ///< Names the class and its values, for example "reference/rangefinder".
@@ -70,6 +82,9 @@ public:
     virtual ~ISensorState() = default;
 
     virtual SensorStateInfo info() const = 0;
+
+    /// Current inputs a later step can depend on. Give the same names in the same order.
+    virtual void settings(ISettings& out) const = 0;
 
     /// Every value that a later step() or log_values() can depend on, apart from those of noise():
     /// the time of the next step, held readings, random generators, offsets drawn at the start,
@@ -105,6 +120,25 @@ struct SensorStateProvider {
 };
 
 namespace state {
+
+template <class T>
+void setting(ISettings& out, const char* name, const T& value)
+{
+    if constexpr (std::is_integral_v<T> || std::is_enum_v<T>)
+        out.integer(name, static_cast<std::int64_t>(value));
+    else if constexpr (std::is_floating_point_v<T>)
+        out.real(name, value);
+    else
+        out.text(name, value);
+}
+
+/// An optional gives name.present first, then name with the value or T{}.
+template <class T>
+void setting(ISettings& out, const char* name, const std::optional<T>& value)
+{
+    setting(out, (std::string(name) + ".present").c_str(), value.has_value());
+    setting(out, name, value.value_or(T{}));
+}
 
 template <class T>
 constexpr StateType type_of()

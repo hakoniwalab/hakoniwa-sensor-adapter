@@ -54,6 +54,15 @@ public:
 
     SensorStateInfo info() const override { return {"reference/touch", 1, false, release_ < press_}; }
 
+    void settings(ISettings& out) const override
+    {
+        state::setting(out, "physics_step_ns", physics_step_ns_);
+        state::setting(out, "period_ns", period_ * physics_step_ns_);
+        state::setting(out, "measure_force", measure_force_);
+        state::setting(out, "threshold.press", press_);
+        state::setting(out, "threshold.release", release_);
+    }
+
     void state(IStateIo& io) override
     {
         detail::sample_clock(io, step_index_, held_.sample_time_ns, physics_step_ns_, period_);

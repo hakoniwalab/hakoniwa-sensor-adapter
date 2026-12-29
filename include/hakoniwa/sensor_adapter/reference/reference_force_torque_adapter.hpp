@@ -57,6 +57,12 @@ public:
 
     SensorStateInfo info() const override { return {"reference/force_torque"}; }
 
+    void settings(ISettings& out) const override
+    {
+        state::setting(out, "physics_step_ns", physics_step_ns_);
+        state::setting(out, "period_ns", period_ * physics_step_ns_);
+    }
+
     void state(IStateIo& io) override
     {
         detail::sample_clock(io, step_index_, held_.sample_time_ns, physics_step_ns_, period_);

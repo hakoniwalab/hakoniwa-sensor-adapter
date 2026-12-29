@@ -6,6 +6,8 @@
 #include <cmath>
 #include <cstdio>
 #include <fstream>
+#include <map>
+#include <nlohmann/json.hpp>
 
 namespace sa = hakoniwa::sensor_adapter;
 namespace st = sa::state_test;
@@ -356,6 +358,134 @@ void rangefinder(const LoadedImplementation& impl, bool noise)
     require(fresh.range == expected, "SST-040: wrong first draw from new seed");
 }
 
+struct Settings final : sa::ISettings {
+    using Values = std::map<std::string, nlohmann::json>;
+    Values values;
+
+    void add(const char* name, nlohmann::json value)
+    {
+        require(values.emplace(name, std::move(value)).second, std::string("duplicate ") + name);
+    }
+    void integer(const char* name, std::int64_t value) override { add(name, value); }
+    void real(const char* name, double value) override { add(name, value); }
+    void text(const char* name, const std::string& value) override { add(name, value); }
+    void count(const char* name, std::size_t value) override { add(name, value); }
+};
+
+using Json = nlohmann::ordered_json;
+
+template<class Factory, class Setup>
+void settings(const LoadedImplementation& impl, Factory create, Setup config, Json defaults)
+{
+    auto read = [&](const Json& definition) {
+        std::ofstream(config.config_path) << definition;
+        auto sensor = factory(create, config)();
+        auto& state = *impl.state->find(*sensor);
+        const auto before = st::save(state);
+        before.require();
+        Settings out;
+        state.settings(out);
+        const auto after = st::save(state);
+        after.require();
+        require(after.bytes == before.bytes, "SST-080: settings changed state");
+        return out.values;
+    };
+    std::ifstream input(config.config_path);
+    Json def = Json::parse(input);
+    input.close();
+    const auto expected = read(def);
+    require(read(def) == expected, "SST-080: different instances");
+    config.vehicle_name = "other";
+    config.has_random_seed = true;
+    config.random_seed = 123;
+    config.config_path += ".other";
+    Json reordered;
+    for (auto it = def.rbegin(); it != def.rend(); ++it) reordered[it.key()] = *it;
+    require(read(reordered) == expected, "SST-090: seed, vehicle, path or order");
+    if (defaults.is_null()) defaults = Json::object();
+    defaults.update(def, true);
+    require(read(defaults) == expected, "SST-090: written defaults");
+    config.physics_step_ns *= 2;
+    require(read(def) != expected, "SST-100: physics step");
+    config.physics_step_ns /= 2;
+
+    // type and scan_mode have one supported value. LiDAR only returns inf.
+    // $schema is metadata and output selects the host's representation.
+    const auto change = [&](const auto& self, Json& node, const std::string& path) -> void {
+        if (path == "type" || path == "scan_mode" || path == "$schema" || path == "output" ||
+            (path == "no_return" && def.at("type") == "lidar")) return;
+        if (node.is_structured()) {
+            for (auto& entry : node.items()) {
+                self(self, entry.value(), path.empty() ? entry.key() : path + "." + entry.key());
+            }
+            return;
+        }
+        auto old = node;
+        if (path == "update_rate") node = 250;
+        else if (path == "accuracy.0.range.max" || path == "accuracy.1.range.min") {
+            node = path == "accuracy.0.range.max" ? 4.9 : 5.1;
+        }
+        else if (path == "measure") node = "travel";
+        else if (path == "radiation_type") node = "infrared";
+        else if (path == "no_return") node = "limit";
+        else if (node.is_number_integer()) node = node.get<int>() + 1;
+        else if (node.is_number_float()) node = node.get<double>() + 0.01;
+        else throw std::runtime_error("SST-100: unknown key " + path);
+        require(read(def) != expected, "SST-100: unchanged " + path);
+        node = old;
+    };
+    change(change, def, "");
+}
+
+void setting_contract(const LoadedImplementation& impl)
+{
+    Settings optional;
+    sa::state::setting(optional, "limit", std::optional<double>{});
+    require(optional.values.at("limit.present") == 0 && optional.values.at("limit") == 0.0,
+            "SST-080: empty optional");
+    const auto& table = *impl.adapters;
+    settings(impl, table.create_joint, setup<sa::JointSensorAdapterSetup>("joint", R"({
+        "type":"joint","update_rate":125})"), {});
+    settings(impl, table.create_force_torque, setup<sa::ForceTorqueAdapterSetup>("force_torque", R"({
+        "type":"force_torque","update_rate":125})"), {});
+    auto touch = setup<sa::TouchAdapterSetup>("touch", R"({
+        "type":"touch","update_rate":125,"measure":"force","threshold":{"press":3,"release":1}})");
+    touch.provides_force = touch.provides_travel = true;
+    settings(impl, table.create_touch, touch, {});
+    auto single = setup<sa::TouchAdapterSetup>("single", R"({
+        "type":"touch","update_rate":125,"measure":"force","threshold":{"press":3}})");
+    single.provides_force = single.provides_travel = true;
+    settings(impl, table.create_touch, single, Json::parse(R"({"threshold":{"release":3}})"));
+    Caster caster;
+    auto lidar = setup<sa::LidarAdapterSetup>("lidar", R"({
+        "type":"lidar","update_rate":125,"scan_mode":"instant",
+        "scan":{"horizontal":{"samples":3,"min_angle":-0.1,"max_angle":0.1},
+                "vertical":{"samples":2,"min_angle":-0.2,"max_angle":0.2}},
+        "range":{"min":0.1,"max":10}})");
+    lidar.ray_caster = &caster;
+    settings(impl, table.create_lidar, lidar, Json::parse(R"({"no_return":"inf"})"));
+    auto flat = setup<sa::LidarAdapterSetup>("flat", R"({
+        "type":"lidar","update_rate":125,"scan_mode":"instant",
+        "scan":{"horizontal":{"samples":3,"min_angle":-0.1,"max_angle":0.1}},
+        "range":{"min":0.1,"max":10}})");
+    flat.ray_caster = &caster;
+    settings(impl, table.create_lidar, flat, Json::parse(R"({
+        "scan":{"vertical":{"samples":1,"min_angle":0,"max_angle":0}}})"));
+    auto range = setup<sa::RangefinderAdapterSetup>("range", R"({
+        "type":"rangefinder","update_rate":125,"range":{"max":10},
+        "accuracy":[{"range":{"min":0,"max":5},"stddev":0.05},
+                    {"range":{"min":5,"max":10},"percent":1}]})");
+    range.ray_caster = &caster;
+    settings(impl, table.create_rangefinder, range, Json::parse(R"({
+        "radiation_type":"laser","no_return":"inf","range":{"min":0,"resolution":0},
+        "cone":{"horizontal":0,"vertical":0,"rays":1}})"));
+    range = setup<sa::RangefinderAdapterSetup>("cone", R"({
+        "type":"rangefinder","update_rate":125,"range":{"min":0.1,"max":10,"resolution":0.01},
+        "cone":{"horizontal":0.2,"vertical":0.1,"rays":4},"radiation_type":"laser","no_return":"inf"})");
+    range.ray_caster = &caster;
+    settings(impl, table.create_rangefinder, range, Json::parse(R"({"accuracy":[]})"));
+}
+
 void loader()
 {
     std::string error;
@@ -386,6 +516,7 @@ void loader()
     if (!libraries.add_library("reference", STATE_REFERENCE_LIBRARY, error)) throw std::runtime_error(error);
     const auto* impl = libraries.find("reference", error);
     require(impl && impl->state && impl->state->find, "missing reference provider");
+    setting_contract(*impl);
     joint_and_wrench(*impl);
     touch(*impl);
     lidar(*impl);

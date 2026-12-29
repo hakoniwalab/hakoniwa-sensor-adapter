@@ -62,6 +62,20 @@ public:
 
     SensorStateInfo info() const override { return {"reference/lidar"}; }
 
+    void settings(ISettings& out) const override
+    {
+        state::setting(out, "physics_step_ns", physics_step_ns_);
+        state::setting(out, "period_ns", period_ * physics_step_ns_);
+        state::setting(out, "scan.horizontal.samples", horizontal_.samples);
+        state::setting(out, "scan.horizontal.min_angle", horizontal_.min_angle);
+        state::setting(out, "scan.horizontal.max_angle", horizontal_.max_angle);
+        state::setting(out, "scan.vertical.samples", vertical_.samples);
+        state::setting(out, "scan.vertical.min_angle", vertical_.min_angle);
+        state::setting(out, "scan.vertical.max_angle", vertical_.max_angle);
+        state::setting(out, "range.min", range_min_);
+        state::setting(out, "range.max", range_max_);
+    }
+
     void state(IStateIo& io) override
     {
         const auto time = detail::sample_clock(io, step_index_, scan_.sample_time_ns, physics_step_ns_, period_);

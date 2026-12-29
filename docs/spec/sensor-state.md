@@ -14,7 +14,13 @@ switch with two thresholds. All of it goes through the interface in
   function asks, saves, checks and loads.
 - The library has one more entry point, with `HAKO_SENSOR_STATE_PROVIDER_DEFINE(name)`.
 - `state()` has every value that a later `step()` or `log_values()` can depend on, except those in `noise()`.
-  Settings, and what the constructor makes from them, are not saved.
+- `settings(ISettings& out) const` gives the inputs that a later step can depend on. The host saves and compares
+  them. Give the values in effect now, including defaults, the physics step and the current period. Keep the
+  input to a calculation such as a filter coefficient. A seed, a vehicle name, a path and the width of a draw
+  made only at startup can differ. The generator and the drawn value are state.
+- Give each setting a unique name in a fixed order. Use `state::setting(out, name, value)` for a number, bool,
+  enum, string or optional. Give a list's count before its members. The rules for names are in
+  [`sensor_state.hpp`](../../include/hakoniwa/sensor_adapter/sensor_state.hpp).
 - `noise()` has the value `seed` and then the present drift, if there is one. People can read and change them.
   The seed is `random_seed` of the setup, not a number made from it and the name of the sensor. So one seed for all
   sensors still gives each its own noise.
@@ -48,3 +54,6 @@ the library, and another one is refused.
 | SST-050 | Values of another standard library, a damaged generator and a value over its limit are refused on `check` |
 | SST-060 | A library without the entry point is loaded and works as before |
 | SST-070 | The samples of a run without saving are unchanged |
+| SST-080 | `settings()` changes nothing and gives the same values for two instances from the same file |
+| SST-090 | Another seed, vehicle name, path, key order or explicit defaults give the same settings |
+| SST-100 | Changing a setting in the definition or the physics step changes the settings. A host change of period is reported at once |
