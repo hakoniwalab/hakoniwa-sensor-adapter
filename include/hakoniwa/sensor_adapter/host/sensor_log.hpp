@@ -62,6 +62,8 @@ bool read_sensor_log_config(const std::string& config_path, SensorLogConfig& con
 /// An adapter from model (an implementation's factory) wrapped with its sensor log: a host
 /// calls these in place of the implementation's factory. With a file that has no "model",
 /// the implementation's adapter itself. nullptr and error on failure.
+/// For snapshots the host finds the inner adapter's state in the model factory, before
+/// wrapping it. The wrapper owns the adapter and the log file keeps its own buffers.
 std::unique_ptr<sensor_adapter::IImuSensorAdapter> create_logged_imu_sensor_adapter(
     const sensor_adapter::ImuAdapterSetup& setup, std::string& error,
     sensor_adapter::SensorAdapterFactory<sensor_adapter::IImuSensorAdapter, sensor_adapter::ImuAdapterSetup> model);

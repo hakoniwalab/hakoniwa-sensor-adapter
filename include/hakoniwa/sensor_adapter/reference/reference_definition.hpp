@@ -15,9 +15,23 @@
 
 #include <nlohmann/json.hpp>
 
+#include "hakoniwa/sensor_adapter/sensor_state.hpp"
+
 namespace hakoniwa::sensor_adapter::reference::detail {
 
 using Json = nlohmann::json;
+
+inline std::uint64_t sample_clock(IStateIo& io, std::uint64_t& index, std::uint64_t& time, std::uint64_t step_ns,
+                                  std::uint64_t period)
+{
+    const auto next = state::value(io, "step_index", index, UINT64_MAX / step_ns);
+    const auto last = next == 0 ? 0 : (next - 1) / period * period * step_ns;
+    const auto saved = state::value(io, "sample_time_ns", time, last);
+    if (saved != last) {
+        io.refuse("sample_time_ns does not match step_index");
+    }
+    return saved;
+}
 
 /// Reads a definition file. Returns false and sets error on failure.
 inline bool read_definition(const std::string& path, Json& out, std::string& error)

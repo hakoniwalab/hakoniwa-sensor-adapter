@@ -20,7 +20,7 @@
 
 namespace hakoniwa::sensor_adapter::reference {
 
-class ReferenceRangefinderAdapter final : public IRangefinderSensorAdapter {
+class ReferenceRangefinderAdapter final : public IRangefinderSensorAdapter, public ISensorState {
 public:
     static std::unique_ptr<IRangefinderSensorAdapter> create(const RangefinderAdapterSetup& setup, std::string& error)
     {
@@ -63,13 +63,66 @@ public:
         return true;
     }
 
+    SensorStateInfo info() const override { return {"reference/rangefinder", 1, capabilities_.noise}; }
+
+    void settings(ISettings& out) const override
+    {
+        state::setting(out, "physics_step_ns", physics_step_ns_);
+        state::setting(out, "period_ns", period_ * physics_step_ns_);
+        state::setting(out, "radiation_type", sample_.radiation_type);
+        state::setting(out, "no_return.limit", limit_);
+        state::setting(out, "range.min", sample_.min_range);
+        state::setting(out, "range.max", sample_.max_range);
+        state::setting(out, "range.resolution", resolution_);
+        state::setting(out, "cone.horizontal", horizontal_);
+        state::setting(out, "cone.vertical", vertical_);
+        state::setting(out, "cone.rays", rays_.size());
+        out.count("accuracy", bands_.size());
+        for (std::size_t i = 0; i < bands_.size(); ++i) {
+            const auto prefix = "accuracy." + std::to_string(i);
+            const auto& band = bands_[i];
+            state::setting(out, (prefix + ".range.min").c_str(), band.min);
+            state::setting(out, (prefix + ".range.max").c_str(), band.max);
+            state::setting(out, (prefix + ".percent").c_str(), band.percent);
+            state::setting(out, (prefix + ".value").c_str(), band.value);
+        }
+    }
+
+    void state(IStateIo& io) override
+    {
+        detail::sample_clock(io, step_index_, sample_.sample_time_ns, physics_step_ns_, period_);
+        state::value(io, "range", sample_.range);
+        state::value(io, "variance", sample_.variance);
+        state::value(io, "flags", sample_.flags, kSensorFlagSaturated);
+        state::value(io, "true_range", true_range_);
+        if (capabilities_.noise) {
+            state::check_random_library(io);
+            state::value(io, "generator_seed", generator_seed_);
+            state::random(io, "random", random_);
+        }
+    }
+
+    void noise(IStateIo& io) override
+    {
+        if (capabilities_.noise) {
+            state::value(io, "seed", seed_);
+        }
+    }
+
+    void loaded() override
+    {
+        if (seed_ != generator_seed_) {
+            start_noise();
+        }
+    }
+
     RangefinderAdapterCapabilities capabilities() const override { return capabilities_; }
 
     bool reset(std::string& error) override
     {
         (void)error;
         step_index_ = 0;
-        random_.seed(seed_);
+        start_noise();
         true_range_ = inf;
         sample_.sample_time_ns = 0;
         sample_.range = inf;
@@ -182,7 +235,9 @@ private:
         capabilities_.range_dependent_accuracy = !bands_.empty();
         capabilities_.deterministic_with_seed = setup.has_random_seed || !capabilities_.noise;
         if (capabilities_.noise) {
-            seed_ = setup.has_random_seed ? accuracy_seed(setup) : std::random_device{}();
+            seed_ = setup.has_random_seed ? setup.random_seed : std::random_device{}();
+            seed_key_ = "/" + setup.vehicle_name + "/" + std::to_string(setup.vehicle_index) + "/" +
+                        setup.sensor_name + "/accuracy";
         }
         return reset(error);
     }
@@ -210,6 +265,8 @@ private:
             }
             count = n.get<std::size_t>();
         }
+        horizontal_ = h;
+        vertical_ = v;
         sample_.field_of_view = count == 1 ? 0.0 : std::max(h, v);
         rays_.resize(count);
         hits_.resize(count);
@@ -259,15 +316,14 @@ private:
         return true;
     }
 
-    static std::uint32_t accuracy_seed(const RangefinderAdapterSetup& setup)
+    void start_noise()
     {
-        const std::string key = std::to_string(setup.random_seed) + "/" + setup.vehicle_name + "/" +
-                                std::to_string(setup.vehicle_index) + "/" + setup.sensor_name + "/accuracy";
         std::uint32_t hash = 2166136261u;
-        for (unsigned char byte : key) {
+        for (unsigned char byte : std::to_string(seed_) + seed_key_) {
             hash = (hash ^ byte) * 16777619u;
         }
-        return hash;
+        random_.seed(hash);
+        generator_seed_ = seed_;
     }
 
     double gaussian()
@@ -323,11 +379,15 @@ private:
     std::uint64_t step_index_{0};
     std::vector<Ray> rays_;
     std::vector<RayHit> hits_;
+    double horizontal_{0};
+    double vertical_{0};
     double cast_length_{0};
     bool limit_{false};
     double resolution_{0};
     std::vector<Band> bands_;
-    std::uint32_t seed_{0};
+    std::uint64_t seed_{0};
+    std::uint64_t generator_seed_{0};  ///< of which random_ was started
+    std::string seed_key_;
     std::mt19937 random_;
     RangefinderAdapterCapabilities capabilities_;
     RangeSample sample_;
